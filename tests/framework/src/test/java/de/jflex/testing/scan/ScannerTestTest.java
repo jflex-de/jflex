@@ -75,6 +75,12 @@ public class ScannerTestTest {
     return new Checks<>(WordScanner.WithCounters::new);
   }
 
+  /** Test classes without {@code @TestSpec} produce no additional tests/assertions. */
+  @Test
+  public void noLexerTestsWithoutTestSpec() {
+    assertTrue(withCounters().lexer().isEmpty());
+  }
+
   private static String failure(Executable assertion) {
     return assertThrows(AssertionFailedError.class, assertion).getMessage();
   }

@@ -50,10 +50,11 @@ Supported:
 
 Tests that check the tokens of the generated scanner one by one can extend
 `de.jflex.testing.scan.ScannerTest`, instantiating the type parameters to
-the scanner class and the token type.
+the scanner class and the token type. `ScannerTest` implements `JFlexTest`, so
+the class can use `@TestSpec`.
 
     @TestSpec(lex = "src/test/java/de/jflex/testcase/look/look.flex", quiet = true)
-    public class LookTest extends ScannerTest<Look, Integer> implements JFlexTest {
+    public class LookTest extends ScannerTest<Look, Integer> {
       public LookTest() {
         super(Look::new, Look::yylex, Look.YYEOF);
       }

@@ -12,8 +12,8 @@ import org.junit.jupiter.api.TestFactory;
 
 /**
  * A test class with a {@link TestSpec}. Adds the tests "Generate Lexer" and, unless the spec
- * expects JFlex to fail, "Compile java code" to the class. They report what {@link
- * JFlexTestExtension} did before the tests of the class.
+ * expects JFlex to fail, "Compile java code" to the class, including all other {@code TestSpec}
+ * assertions. Without {@link TestSpec} no tests are inherited from this interface.
  */
 public interface JFlexTest {
 

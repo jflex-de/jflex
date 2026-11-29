@@ -6,7 +6,6 @@
 package de.jflex.testcase.bol;
 
 import de.jflex.testing.scan.ScannerTest;
-import de.jflex.testing.testsuite.JFlexTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
@@ -50,7 +49,7 @@ import org.junit.jupiter.api.Test;
       "{ ['o'] }"
     },
     sameCharClass = {"x \n\r\u000B\u000C\u0085\u2028\u2029"})
-public class Bol2Test extends ScannerTest<Bol2Scanner, State> implements JFlexTest {
+public class Bol2Test extends ScannerTest<Bol2Scanner, State> {
 
   /** {@code ^"hello"} */
   private static final State AT_BOL = State.HELLO_AT_BOL;

@@ -8,6 +8,7 @@ package de.jflex.testing.scan;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.jflex.testing.testsuite.JFlexTest;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;
@@ -18,7 +19,7 @@ import java.util.function.Supplier;
  * Base class for tests that check the tokens of a generated scanner.
  *
  * <pre>
- * public class LookTest extends ScannerTest&lt;Look, Integer&gt; implements JFlexTest {
+ * public class LookTest extends ScannerTest&lt;Look, Integer&gt; {
  *   public LookTest() {
  *     super(Look::new, Look::yylex, Look.YYEOF);
  *   }
@@ -45,11 +46,16 @@ import java.util.function.Supplier;
  *   }
  * </pre>
  *
+ * <p>The class is a {@link JFlexTest}. With a {@code @TestSpec} on the test class, scanner
+ * generation and compilation is included together with the checks for the {@code @TestSpec}
+ * annotations. Without {@code @TestSpec}, the scanner has to be generated and compiled from other
+ * sources.
+ *
  * @param <S> the scanner class
  * @param <T> the type of the tokens that the scanning method returns. For a scanner that returns
  *     {@code int}, this is {@code Integer}.
  */
-public abstract class ScannerTest<S, T> {
+public abstract class ScannerTest<S, T> implements JFlexTest {
 
   /** The number of chars of the input that a failure message shows. */
   private static final int MESSAGE_INPUT_LENGTH = 80;
