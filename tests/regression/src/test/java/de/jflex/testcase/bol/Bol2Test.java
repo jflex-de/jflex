@@ -5,13 +5,10 @@
 
 package de.jflex.testcase.bol;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.JFlexTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import java.io.IOException;
-import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -53,7 +50,7 @@ import org.junit.jupiter.api.Test;
       "{ ['o'] }"
     },
     sameCharClass = {"x \n\r\u000B\u000C\u0085\u2028\u2029"})
-public class Bol2Test implements JFlexTest {
+public class Bol2Test extends ScannerTest<Bol2Scanner, State> implements JFlexTest {
 
   /** {@code ^"hello"} */
   private static final State AT_BOL = State.HELLO_AT_BOL;
@@ -69,27 +66,13 @@ public class Bol2Test implements JFlexTest {
     "\n", "\r", "\u000B", "\u000C", "\u0085", "\u2028", "\u2029"
   };
 
-  private Bol2Scanner scanner;
-
-  private void scan(String input) {
-    scanner = new Bol2Scanner(new StringReader(input));
-  }
-
-  private void assertToken(State rule, String text) throws IOException {
-    assertEquals(rule, scanner.yylex(), "rule for " + text);
-    assertEquals(text, scanner.yytext());
+  public Bol2Test() {
+    super(Bol2Scanner::new, Bol2Scanner::yylex, State.END_OF_FILE);
   }
 
   /** Asserts that the next tokens are one {@code [^]} match for each char of the text. */
   private void assertOther(String text) throws IOException {
-    for (int i = 0; i < text.length(); i++) {
-      assertToken(OTHER, text.substring(i, i + 1));
-    }
-  }
-
-  private void assertEof() throws IOException {
-    assertEquals(State.END_OF_FILE, scanner.yylex());
-    assertTrue(scanner.yyatEOF());
+    assertEach(OTHER, text);
   }
 
   @Test

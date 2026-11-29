@@ -7,12 +7,11 @@ package de.jflex.testcase.include2;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.JFlexTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import java.io.IOException;
-import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -35,7 +34,7 @@ import org.junit.jupiter.api.Test;
       "\u0000-_.\u00E4\u2027\uD83D\uDE00"
     },
     distinctCharClasses = {" 0a\u000B-%/\"\n\rincludetok"})
-public class Include2Test implements JFlexTest {
+public class Include2Test extends ScannerTest<Include2, Integer> implements JFlexTest {
 
   private static final int OTHER = Include2.OTHER;
   private static final int INCLUDE = Include2.INCLUDE;
@@ -58,14 +57,33 @@ public class Include2Test implements JFlexTest {
   /** The length of the include directive for either file: 9 + 1 + 40 + 8 + 1. */
   private static final int DIRECTIVE = 59;
 
-  private Include2 scanner;
-
   /** The number of streams that have to be on the stack of the scanner. */
-  private int depth;
+  private int depth = 0;
 
-  private void scan(String input) {
-    scanner = new Include2(new StringReader(input));
-    depth = 0;
+  public Include2Test() {
+    super(Include2::new, Include2::yylex, Include2.YYEOF);
+  }
+
+  // The spec has no %implements: it is for the nested skeleton and has its own accessor.
+
+  @Override
+  protected String yytext() {
+    return scanner.yytext();
+  }
+
+  @Override
+  protected int yylength() {
+    return scanner.yylength();
+  }
+
+  @Override
+  protected boolean yyatEOF() {
+    return scanner.yyatEOF();
+  }
+
+  @Override
+  protected long yychar() {
+    return scanner.charPos();
   }
 
   private static String include(String file) {
@@ -78,12 +96,11 @@ public class Include2Test implements JFlexTest {
     assertFalse(scanner.yyatEOF(), "at EOF " + at);
   }
 
-  private void assertToken(int rule, String text, long charPos) throws IOException {
+  /** Checks the next match, {@code yychar}, and the stream stack. */
+  private void assertToken(int token, String text, long charPos) throws IOException {
     String at = "at char " + charPos;
-    assertEquals(rule, scanner.yylex(), "rule " + at);
-    assertEquals(text, scanner.yytext(), "text " + at);
-    assertEquals(text.length(), scanner.yylength(), "length " + at);
-    assertEquals(charPos, scanner.charPos(), "yychar " + at);
+    assertToken(token, text);
+    assertEquals(charPos, yychar(), "yychar " + at);
     assertDepth(at);
   }
 
@@ -101,11 +118,9 @@ public class Include2Test implements JFlexTest {
   /** Checks that the next token is an include directive for the file. */
   private void assertInclude(String file) throws IOException {
     String at = "at include of " + file;
-    assertEquals(INCLUDE, scanner.yylex(), "rule " + at);
+    assertToken(INCLUDE, "");
     assertEquals(file, scanner.included, "file " + at);
-    assertEquals("", scanner.yytext(), "text " + at);
-    assertEquals(0, scanner.yylength(), "length " + at);
-    assertEquals(0, scanner.charPos(), "yychar " + at);
+    assertEquals(0, yychar(), "yychar " + at);
     depth++;
     assertDepth(at);
   }
@@ -118,9 +133,8 @@ public class Include2Test implements JFlexTest {
    */
   private void assertStreamEnd(String file, long charPos) throws IOException {
     String at = "at end of " + file;
-    assertEquals(STREAM_END, scanner.yylex(), "rule " + at);
-    assertEquals(include(file), scanner.yytext(), "text " + at);
-    assertEquals(charPos, scanner.charPos(), "yychar " + at);
+    assertToken(STREAM_END, include(file));
+    assertEquals(charPos, yychar(), "yychar " + at);
     depth--;
     assertDepth(at);
   }
@@ -131,11 +145,10 @@ public class Include2Test implements JFlexTest {
    * @param length the length of the input, without the included files
    */
   private void assertEof(long length) throws IOException {
-    assertEquals(Include2.YYEOF, scanner.yylex());
-    assertEquals(length, scanner.charPos(), "yychar at EOF");
+    assertEof();
+    assertEquals(length, yychar(), "yychar at EOF");
     assertEquals(0, depth);
     assertFalse(scanner.yymoreStreams());
-    assertTrue(scanner.yyatEOF());
   }
 
   /** The content of {@link #NESTED3} */

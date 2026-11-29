@@ -9,6 +9,7 @@ package de.jflex.testcase.look;
 
 %public
 %class Look
+%implements de.jflex.testing.scan.TestScanner
 %integer
 %debug
 

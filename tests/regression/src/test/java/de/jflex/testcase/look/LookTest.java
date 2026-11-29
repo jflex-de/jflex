@@ -6,15 +6,13 @@
 package de.jflex.testcase.look;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.jflex.testing.SystemOutCapture;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.JFlexTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.io.PrintStream;
-import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -63,7 +61,7 @@ import org.junit.jupiter.api.Test;
       "{ ['e'] }",
       "{ ['f'] }"
     })
-public class LookTest implements JFlexTest {
+public class LookTest extends ScannerTest<Look, Integer> implements JFlexTest {
 
   /** {@code "ab"/"cde"} */
   private static final int AB = 2;
@@ -74,25 +72,8 @@ public class LookTest implements JFlexTest {
   /** {@code [^]} */
   private static final int OTHER = 0;
 
-  private Look scanner;
-
-  private void scan(String input) {
-    scanner = new Look(new StringReader(input));
-  }
-
-  /** Checks the next token: the matched rule + text and position (from 0). */
-  private void assertToken(int rule, String text, int line, int column) throws IOException {
-    String at = "at line " + line + ", column " + column;
-    assertEquals(rule, scanner.yylex(), "rule " + at);
-    assertEquals(text, scanner.yytext(), "text " + at);
-    assertEquals(text.length(), scanner.yylength(), "length " + at);
-    assertEquals(line, scanner.yyline(), "line " + at);
-    assertEquals(column, scanner.yycolumn(), "column " + at);
-  }
-
-  private void assertEof() throws IOException {
-    assertEquals(Look.YYEOF, scanner.yylex());
-    assertTrue(scanner.yyatEOF());
+  public LookTest() {
+    super(Look::new, Look::yylex, Look.YYEOF);
   }
 
   /** The text of the first rule is {@code ab}, not {@code abcd} (#74). */
@@ -179,19 +160,19 @@ public class LookTest implements JFlexTest {
         String.join(
             System.lineSeparator(),
             "line: 1 col: 1 match: --abcd--",
-            "action [24] { return 7; }",
+            "action [25] { return 7; }",
             "line: 1 col: 5 match: --f--",
-            "action [26] { return 0; }",
+            "action [27] { return 0; }",
             "line: 1 col: 6 match: --\\u000A--",
-            "action [26] { return 0; }",
+            "action [27] { return 0; }",
             "line: 2 col: 1 match: --ab--",
-            "action [23] { return 2; }",
+            "action [24] { return 2; }",
             "line: 2 col: 3 match: --c--",
-            "action [26] { return 0; }",
+            "action [27] { return 0; }",
             "line: 2 col: 4 match: --d--",
-            "action [26] { return 0; }",
+            "action [27] { return 0; }",
             "line: 2 col: 5 match: --e--",
-            "action [26] { return 0; }",
+            "action [27] { return 0; }",
             "");
     assertEquals(expected, trace.toString("UTF-8"));
   }
