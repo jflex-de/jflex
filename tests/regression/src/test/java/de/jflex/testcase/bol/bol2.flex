@@ -9,6 +9,7 @@ package de.jflex.testcase.bol;
 
 %public
 %class Bol2Scanner
+%implements de.jflex.testing.scan.TestScanner
 %type State
 
 %unicode
