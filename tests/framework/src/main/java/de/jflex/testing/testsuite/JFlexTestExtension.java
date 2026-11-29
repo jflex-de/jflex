@@ -111,10 +111,16 @@ public class JFlexTestExtension implements BeforeAllCallback, BeforeEachCallback
     }
   }
 
-  /** The results of generating and compiling the scanner of {@code testClass}, as tests. */
+  /**
+   * The results of generating and compiling the scanner of {@code testClass}, as tests. Empty for
+   * classes without {@link TestSpec}.
+   */
   static List<DynamicTest> report(Class<?> testClass) {
     Build build = BUILDS.get(testClass);
     List<DynamicTest> tests = new ArrayList<>();
+    if (build == null) {
+      return tests;
+    }
     tests.add(
         DynamicTest.dynamicTest("Generate Lexer", () -> rethrow(build.generateFailure, build)));
     if (build.expectsLexer) {

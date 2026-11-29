@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import de.jflex.testing.SystemOutCapture;
 import de.jflex.testing.scan.ScannerTest;
-import de.jflex.testing.testsuite.JFlexTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
@@ -61,7 +60,7 @@ import org.junit.jupiter.api.Test;
       "{ ['e'] }",
       "{ ['f'] }"
     })
-public class LookTest extends ScannerTest<Look, Integer> implements JFlexTest {
+public class LookTest extends ScannerTest<Look, Integer> {
 
   /** {@code "ab"/"cde"} */
   private static final int AB = 2;

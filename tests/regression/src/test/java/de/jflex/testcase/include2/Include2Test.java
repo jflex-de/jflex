@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import de.jflex.testing.scan.ScannerTest;
-import de.jflex.testing.testsuite.JFlexTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
@@ -34,7 +33,7 @@ import org.junit.jupiter.api.Test;
       "\u0000-_.\u00E4\u2027\uD83D\uDE00"
     },
     distinctCharClasses = {" 0a\u000B-%/\"\n\rincludetok"})
-public class Include2Test extends ScannerTest<Include2, Integer> implements JFlexTest {
+public class Include2Test extends ScannerTest<Include2, Integer> {
 
   private static final int OTHER = Include2.OTHER;
   private static final int INCLUDE = Include2.INCLUDE;
