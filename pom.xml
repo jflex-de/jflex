@@ -105,7 +105,7 @@
     <!-- Extra JVM options for tests; modules set this in profiles for specific JDKs. -->
     <surefire.jdk.args />
     <!-- Mockito 4 is the last Mockito that runs on Java 8. -->
-    <mockito.version>4.11.0</mockito.version>
+    <mockito.version>5.25.0</mockito.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <!-- activates reproducible builds, will be replaced by release:prepare -->
     <project.build.outputTimestamp>2023-01-01T00:00:00Z</project.build.outputTimestamp>
