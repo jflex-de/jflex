@@ -327,7 +327,7 @@
         </plugin>
         <plugin>
           <artifactId>maven-surefire-plugin</artifactId>
-          <version>3.6.0</version>
+          <version>3.6.1</version>
           <configuration>
             <!-- One JVM, test classes on as many threads as there are cores, the tests of a class
                  one after the other. -->
