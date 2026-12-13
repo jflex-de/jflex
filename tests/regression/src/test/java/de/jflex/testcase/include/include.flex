@@ -10,6 +10,7 @@ import java.io.*;
 
 %public
 %class IncludeScanner
+%implements de.jflex.testing.scan.TestScanner
 %integer
 
 %{

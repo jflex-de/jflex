@@ -9,6 +9,7 @@ package de.jflex.testcase.action_pipe;
 
 %public
 %class EofPipeAction
+%implements de.jflex.testing.scan.TestScanner
 
 %int
 

@@ -6,13 +6,10 @@
 package de.jflex.testcase.many_lex_states;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import de.jflex.testing.testsuite.annotations.Warn;
-import java.io.IOException;
-import java.io.StringReader;
 import jflex.l10n.ErrorMessages;
 import org.junit.jupiter.api.Test;
 
@@ -25,12 +22,12 @@ import org.junit.jupiter.api.Test;
  */
 @TestSpec(
     lex = "src/test/java/de/jflex/testcase/many_lex_states/ManyLexStates.flex",
-    warnings = @Warn(value = ErrorMessages.EMPTY_MATCH, line = 45),
+    warnings = @Warn(value = ErrorMessages.EMPTY_MATCH, line = 46),
     quiet = true,
     minimizedDfaStatesCount = 3,
     charClassesCount = 3,
     charClasses = {"{ [0-'`']['c'-1114111] }", "{ ['a'] }", "{ ['b'] }"})
-public class ManyLexStatesTest implements JFlexTest {
+public class ManyLexStatesTest extends ScannerTest<ManyLexStates, Integer> {
 
   /** {@code "a"*} */
   private static final int A = 1;
@@ -38,16 +35,13 @@ public class ManyLexStatesTest implements JFlexTest {
   /** {@code "b"} */
   private static final int B = 2;
 
-  private ManyLexStates scanner;
-
-  private void scan(String input, int state) {
-    scanner = new ManyLexStates(new StringReader(input));
-    scanner.yybegin(state);
+  public ManyLexStatesTest() {
+    super(ManyLexStates::new, ManyLexStates::yylex, ManyLexStates.YYEOF);
   }
 
-  private void assertToken(int rule, String text) throws IOException {
-    assertEquals(rule, scanner.yylex(), "rule in state " + scanner.yystate());
-    assertEquals(text, scanner.yytext(), "text in state " + scanner.yystate());
+  private void scan(String input, int state) {
+    scan(input);
+    scanner.yybegin(state);
   }
 
   /** Empty match in every lexical state */
@@ -72,8 +66,7 @@ public class ManyLexStatesTest implements JFlexTest {
       assertToken(B, "b");
       assertToken(A, "a");
       assertToken(B, "b");
-      assertEquals(ManyLexStates.YYEOF, scanner.yylex());
-      assertTrue(scanner.yyatEOF());
+      assertEof();
     }
   }
 }

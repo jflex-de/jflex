@@ -9,6 +9,7 @@ package de.jflex.testcase.look_in_macro;
 
 %public
 %class LookInMacro
+%implements de.jflex.testing.scan.TestScanner
 %int
 
 %line

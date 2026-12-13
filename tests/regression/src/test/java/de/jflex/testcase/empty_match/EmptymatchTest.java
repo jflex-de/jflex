@@ -6,13 +6,11 @@
 package de.jflex.testcase.empty_match;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import de.jflex.testing.testsuite.annotations.Warn;
 import java.io.IOException;
-import java.io.StringReader;
 import jflex.l10n.ErrorMessages;
 import org.junit.jupiter.api.Test;
 
@@ -28,7 +26,7 @@ import org.junit.jupiter.api.Test;
 @TestSpec(
     lex = "src/test/java/de/jflex/testcase/empty_match/emptymatch.flex",
     // the empty match warning for ""
-    warnings = @Warn(value = ErrorMessages.EMPTY_MATCH, line = 26),
+    warnings = @Warn(value = ErrorMessages.EMPTY_MATCH, line = 27),
     quiet = true,
     minimizedDfaStatesCount = 9,
     minimizedDfa = {
@@ -56,7 +54,7 @@ import org.junit.jupiter.api.Test;
       "{ ['['] }",
       "{ [']'] }"
     })
-public class EmptymatchTest implements JFlexTest {
+public class EmptymatchTest extends ScannerTest<Emptymatch, Integer> {
 
   /** {@code [a-zA-Z]+ "["} in {@code YYINITIAL}, switches to {@code A} */
   private static final int OPEN = 1;
@@ -73,26 +71,27 @@ public class EmptymatchTest implements JFlexTest {
   /** {@code [^]} in {@code B} */
   private static final int INSIDE = 5;
 
-  private Emptymatch scanner;
+  public EmptymatchTest() {
+    super(Emptymatch::new, Emptymatch::yylex, Emptymatch.YYEOF);
+  }
 
-  private void scan(String input) {
-    scanner = new Emptymatch(new StringReader(input));
+  @Override
+  protected void scan(String input) {
+    super.scan(input);
     assertEquals(Emptymatch.YYINITIAL, scanner.yystate());
   }
 
-  private void assertToken(int rule, String text, int offset, int state) throws IOException {
+  /** Checks the next match with offset and the lexical state afterwards. */
+  private void assertToken(int token, String text, int offset, int state) throws IOException {
     String at = "at offset " + offset;
-    assertEquals(rule, scanner.yylex(), "rule " + at);
-    assertEquals(text, scanner.yytext(), "text " + at);
-    assertEquals(text.length(), scanner.yylength(), "length " + at);
-    assertEquals(offset, scanner.yychar(), "offset " + at);
+    assertToken(token, text);
+    assertEquals(offset, yychar(), "offset " + at);
     assertEquals(state, scanner.yystate(), "state " + at);
   }
 
   /** Checks the end of input + that it does not change the lexical state. */
   private void assertEof(int state) throws IOException {
-    assertEquals(Emptymatch.YYEOF, scanner.yylex());
-    assertTrue(scanner.yyatEOF());
+    assertEof();
     assertEquals(state, scanner.yystate());
   }
 

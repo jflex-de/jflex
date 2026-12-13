@@ -5,13 +5,9 @@
 
 package de.jflex.testcase.fixed_look;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import java.io.IOException;
-import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -38,7 +34,7 @@ import org.junit.jupiter.api.Test;
       "{ ['e'] }",
       "{ ['f'] }"
     })
-public class FixedlookTest implements JFlexTest {
+public class FixedlookTest extends ScannerTest<Fixedlook, Integer> {
 
   /** {@code "ab"+/"cde"}, fixed lookahead length */
   private static final int AB_REP = 2;
@@ -58,36 +54,39 @@ public class FixedlookTest implements JFlexTest {
   /** {@code [^]} */
   private static final int OTHER = 0;
 
-  private Fixedlook scanner;
-
-  private void scan(String input) {
-    scanner = new Fixedlook(new StringReader(input));
+  public FixedlookTest() {
+    super(Fixedlook::new, Fixedlook::yylex, Fixedlook.YYEOF);
   }
 
-  /**
-   * Checks the next token: the matched rule + text and position (from 0). The text and its length
-   * are without the lookahead.
-   */
-  private void assertToken(int rule, String text, int line, int column) throws IOException {
-    String at = "at line " + line + ", column " + column;
-    assertEquals(rule, scanner.yylex(), "rule " + at);
-    assertEquals(text, scanner.yytext(), "text " + at);
-    assertEquals(text.length(), scanner.yylength(), "length " + at);
-    assertEquals(line, scanner.line(), "line " + at);
-    assertEquals(column, scanner.column(), "column " + at);
+  @Override
+  protected String yytext() {
+    return scanner.yytext();
   }
 
-  private void assertEof() throws IOException {
-    assertEquals(Fixedlook.YYEOF, scanner.yylex());
-    assertTrue(scanner.yyatEOF());
+  @Override
+  protected int yylength() {
+    return scanner.yylength();
+  }
+
+  @Override
+  protected boolean yyatEOF() {
+    return scanner.yyatEOF();
+  }
+
+  @Override
+  protected int yyline() {
+    return scanner.line();
+  }
+
+  @Override
+  protected int yycolumn() {
+    return scanner.column();
   }
 
   /** Checks that the scanner matches every character of the input with the fallback rule. */
   private void assertNoLookaheadMatch(String input) throws IOException {
     scan(input);
-    for (int i = 0; i < input.length(); i++) {
-      assertToken(OTHER, input.substring(i, i + 1), 0, i);
-    }
+    assertEach(OTHER, input, 0, 0);
     assertEof();
   }
 

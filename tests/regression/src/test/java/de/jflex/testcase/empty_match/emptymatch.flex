@@ -9,6 +9,7 @@ package de.jflex.testcase.empty_match;
 
 %public
 %class Emptymatch
+%implements de.jflex.testing.scan.TestScanner
 
 %int
 %char

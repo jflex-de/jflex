@@ -12,7 +12,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.io.Reader;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
@@ -79,6 +83,48 @@ public class ScannerTestTest {
   @Test
   public void noLexerTestsWithoutTestSpec() {
     assertTrue(withCounters().lexer().isEmpty());
+  }
+
+  /** A test class can override the assertions, and {@code assertEach} uses the overrides. */
+  @Test
+  public void overriddenAssertions() throws Exception {
+    List<String> calls = new ArrayList<>();
+    Checks<WordScanner.WithCounters> t =
+        new Checks<WordScanner.WithCounters>(WordScanner.WithCounters::new) {
+          @Override
+          protected void scan(String input) {
+            super.scan(input);
+            calls.add("scan");
+          }
+
+          @Override
+          protected void assertToken(Integer token, String text) throws IOException {
+            super.assertToken(token, text);
+            calls.add("token " + text);
+          }
+
+          @Override
+          protected void assertToken(Integer token, String text, int line, int column)
+              throws IOException {
+            super.assertToken(token, text, line, column);
+            calls.add("token " + text + " at " + column);
+          }
+
+          @Override
+          protected void assertEof() throws IOException {
+            super.assertEof();
+            calls.add("eof");
+          }
+        };
+    t.scan("a+-*/");
+    t.assertToken(WORD, "a");
+    t.assertEach(OTHER, "+-");
+    t.assertEach(OTHER, "*/", 0, 3);
+    t.assertEof();
+    assertEquals(
+        Arrays.asList(
+            "scan", "token a", "token +", "token -", "token * at 3", "token / at 4", "eof"),
+        calls);
   }
 
   private static String failure(Executable assertion) {

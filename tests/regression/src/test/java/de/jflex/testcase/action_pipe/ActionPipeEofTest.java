@@ -6,12 +6,10 @@
 package de.jflex.testcase.action_pipe;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import java.io.IOException;
-import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 
 /** Test action piped with {@code <<EOF>>}. */
@@ -36,7 +34,7 @@ import org.junit.jupiter.api.Test;
     charClassesCount = 5,
     sameCharClass = {"09\u0000\u0300", " \t.\u00A0", "aZ_$\u00E4"},
     distinctCharClasses = {"0 \n\ra"})
-public class ActionPipeEofTest implements JFlexTest {
+public class ActionPipeEofTest extends ScannerTest<ActionPipeEof, Integer> {
 
   /** <code>{Identifier}</code> */
   private static final int IDENTIFIER = 1;
@@ -44,21 +42,15 @@ public class ActionPipeEofTest implements JFlexTest {
   /** <code>{LineTerminator}</code> or {@code <<EOF>>}. */
   private static final int LINE_END = 0;
 
-  private ActionPipeEof scanner;
-
-  private void scan(String input) {
-    scanner = new ActionPipeEof(new StringReader(input));
-  }
-
-  private void assertToken(int rule, String text) throws IOException {
-    assertEquals(rule, scanner.yylex(), "rule for " + text);
-    assertEquals(text, scanner.yytext());
+  public ActionPipeEofTest() {
+    super(ActionPipeEof::new, ActionPipeEof::yylex, LINE_END);
   }
 
   /** The shared action at the end of the input, for an empty match. */
-  private void assertEof() throws IOException {
-    assertToken(LINE_END, "");
-    assertTrue(scanner.yyatEOF());
+  @Override
+  protected void assertEof() throws IOException {
+    super.assertEof();
+    assertEquals("", yytext());
   }
 
   @Test

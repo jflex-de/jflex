@@ -7,12 +7,10 @@ package de.jflex.testcase.include;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import java.io.IOException;
-import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -44,7 +42,7 @@ import org.junit.jupiter.api.Test;
       "\u0000-_.\"\u00E4\u2027\uD83D\uDE00"
     },
     distinctCharClasses = {" 0a\u000B-%/\n\rincludetok"})
-public class IncludeTest implements JFlexTest {
+public class IncludeTest extends ScannerTest<IncludeScanner, Integer> {
 
   private static final int OTHER = IncludeScanner.OTHER;
   private static final int INCLUDE = IncludeScanner.INCLUDE;
@@ -68,15 +66,12 @@ public class IncludeTest implements JFlexTest {
    */
   private static final Path FILES = Paths.get("IncludeTestFiles");
 
-  private IncludeScanner scanner;
+  public IncludeTest() {
+    super(IncludeScanner::new, IncludeScanner::yylex, IncludeScanner.YYEOF);
+  }
 
   /** The number of streams that have to be on the stack of the scanner. */
-  private int depth;
-
-  private void scan(String input) {
-    scanner = new IncludeScanner(new StringReader(input));
-    depth = 0;
-  }
+  private int depth = 0;
 
   /** Writes a file to include and returns its name. */
   private static String file(String name, String content) throws IOException {
@@ -103,19 +98,16 @@ public class IncludeTest implements JFlexTest {
     assertFalse(scanner.yyatEOF(), "at EOF " + at);
   }
 
-  private void assertToken(int rule, String text) throws IOException {
-    String at = "at '" + text + "'";
-    assertEquals(rule, scanner.yylex(), "rule " + at);
-    assertEquals(text, scanner.yytext(), "text " + at);
-    assertEquals(text.length(), scanner.yylength(), "length " + at);
-    assertDepth(at);
+  /** Also checks the stream stack. */
+  @Override
+  protected void assertToken(Integer token, String text) throws IOException {
+    super.assertToken(token, text);
+    assertDepth("at '" + text + "'");
   }
 
   /** Checks that the scanner matches every character of the text with the fallback rule. */
   private void assertOther(String text) throws IOException {
-    for (int i = 0; i < text.length(); i++) {
-      assertToken(OTHER, text.substring(i, i + 1));
-    }
+    assertEach(OTHER, text);
   }
 
   /**
@@ -124,10 +116,8 @@ public class IncludeTest implements JFlexTest {
    */
   private void assertInclude(String file) throws IOException {
     String at = "at include of " + file;
-    assertEquals(INCLUDE, scanner.yylex(), "rule " + at);
+    super.assertToken(INCLUDE, "");
     assertEquals(file, scanner.included, "file " + at);
-    assertEquals("", scanner.yytext(), "text " + at);
-    assertEquals(0, scanner.yylength(), "length " + at);
     depth++;
     assertDepth(at);
   }
@@ -140,18 +130,17 @@ public class IncludeTest implements JFlexTest {
    */
   private void assertStreamEnd(String file) throws IOException {
     String at = "at end of " + file;
-    assertEquals(STREAM_END, scanner.yylex(), "rule " + at);
-    assertEquals("%include " + file, scanner.yytext(), "text " + at);
+    super.assertToken(STREAM_END, "%include " + file);
     depth--;
     assertDepth(at);
   }
 
   /** Checks the end of the input, where {@code yymoreStreams()} is false at {@code <<EOF>>}. */
-  private void assertEof() throws IOException {
-    assertEquals(IncludeScanner.YYEOF, scanner.yylex());
+  @Override
+  protected void assertEof() throws IOException {
+    super.assertEof();
     assertEquals(0, depth);
     assertFalse(scanner.yymoreStreams());
-    assertTrue(scanner.yyatEOF());
   }
 
   /** The content of {@link #INP3}. */

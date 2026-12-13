@@ -7,6 +7,7 @@ package de.jflex.testcase.look_macro;
 %%
 %public
 %class Lookmacro
+%implements de.jflex.testing.scan.TestScanner
 %int
 
 %line

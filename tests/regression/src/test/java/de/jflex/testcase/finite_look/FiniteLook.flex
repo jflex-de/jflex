@@ -9,6 +9,7 @@ package de.jflex.testcase.finite_look;
 
 %public
 %class FiniteLook
+%implements de.jflex.testing.scan.TestScanner
 %integer
 
 %unicode

@@ -9,6 +9,7 @@ package de.jflex.testcase.empty_string;
 
 %public
 %class EmptyString
+%implements de.jflex.testing.scan.TestScanner
 %integer
 
 %unicode

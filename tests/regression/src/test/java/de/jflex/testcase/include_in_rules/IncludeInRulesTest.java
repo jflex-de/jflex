@@ -6,16 +6,14 @@
 package de.jflex.testcase.include_in_rules;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.jflex.testing.SystemOutCapture;
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import de.jflex.testing.testsuite.annotations.Warn;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
-import java.io.StringReader;
 import jflex.l10n.ErrorMessages;
 import org.junit.jupiter.api.Test;
 
@@ -33,7 +31,7 @@ import org.junit.jupiter.api.Test;
  */
 @TestSpec(
     lex = "src/test/java/de/jflex/testcase/include_in_rules/IncludeInRules.flex",
-    warnings = @Warn(value = ErrorMessages.NEVER_MATCH, line = 23),
+    warnings = @Warn(value = ErrorMessages.NEVER_MATCH, line = 24),
     // checks the "Including" message, and that the warning has the including spec
     sysout = "src/test/java/de/jflex/testcase/include_in_rules/IncludeInRules.sysout",
     minimizedDfaStatesCount = 11,
@@ -70,7 +68,7 @@ import org.junit.jupiter.api.Test;
       "{ ['y'] }",
       "{ ['z'] }"
     })
-public class IncludeInRulesTest implements JFlexTest {
+public class IncludeInRulesTest extends ScannerTest<IncludeInRulesScanner, Integer> {
 
   /** {@code "abc"}, before the include */
   private static final int ABC = 1;
@@ -84,29 +82,14 @@ public class IncludeInRulesTest implements JFlexTest {
   /** {@code [^]}, after the include */
   private static final int OTHER = 0;
 
-  private IncludeInRulesScanner scanner;
-
-  private void scan(String input) {
-    scanner = new IncludeInRulesScanner(new StringReader(input));
-  }
-
-  private void assertToken(int rule, String text) throws IOException {
-    assertEquals(rule, scanner.yylex(), "rule for " + text);
-    assertEquals(text, scanner.yytext());
-    assertEquals(text.length(), scanner.yylength());
-  }
-
-  private void assertEof() throws IOException {
-    assertEquals(IncludeInRulesScanner.YYEOF, scanner.yylex());
-    assertTrue(scanner.yyatEOF());
+  public IncludeInRulesTest() {
+    super(IncludeInRulesScanner::new, IncludeInRulesScanner::yylex, IncludeInRulesScanner.YYEOF);
   }
 
   /** Checks that the scanner matches every character of the input with the fallback rule. */
   private void assertNoMatch(String input) throws IOException {
     scan(input);
-    for (int i = 0; i < input.length(); i++) {
-      assertToken(OTHER, input.substring(i, i + 1));
-    }
+    assertEach(OTHER, input);
     assertEof();
   }
 
@@ -186,15 +169,15 @@ public class IncludeInRulesTest implements JFlexTest {
             "match: --xyz--",
             "action [6] { return 2; }",
             "match: -- --",
-            "action [25] { return 0; }",
+            "action [26] { return 0; }",
             "match: --def--",
             "action [7] { return 3; }",
             "match: -- --",
-            "action [25] { return 0; }",
+            "action [26] { return 0; }",
             "match: --abc--",
-            "action [21] { return 1; }",
+            "action [22] { return 1; }",
             "match: <<EOF>>",
-            "action [27] { return -1; }",
+            "action [28] { return -1; }",
             "");
     assertEquals(expected, trace.toString("UTF-8"));
   }

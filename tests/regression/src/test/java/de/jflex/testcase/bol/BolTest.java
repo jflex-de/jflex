@@ -6,12 +6,9 @@
 package de.jflex.testcase.bol;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
-import java.io.IOException;
-import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -37,7 +34,7 @@ import org.junit.jupiter.api.Test;
       "{ ['o'] }"
     },
     sameCharClass = {"\u000B\u000C\u0085\u2028\u2029", "x\t\uD800"})
-public class BolTest implements JFlexTest {
+public class BolTest extends ScannerTest<BolScanner, State> {
 
   /** {@code ^"hello"$} */
   private static final State AT_BOL_AND_EOL = State.HELLO_AT_BOL_AND_EOL;
@@ -64,28 +61,40 @@ public class BolTest implements JFlexTest {
     "\r", "\u000B", "\u000C", "\u0085", "\u2028", "\u2029"
   };
 
-  private BolScanner scanner;
-
-  private void scan(String input) {
-    scanner = new BolScanner(new StringReader(input));
+  public BolTest() {
+    super(BolScanner::new, BolScanner::yylex, State.END_OF_FILE);
   }
 
-  private void assertToken(State rule, String text) throws IOException {
-    assertEquals(rule, scanner.yylex(), "rule for " + text);
-    assertEquals(text, scanner.yytext());
+  // The spec has its own accessors and no %implements.
+
+  @Override
+  protected String yytext() {
+    return scanner.yytext();
   }
 
-  private void assertToken(State rule, String text, int line, int column, int offset)
-      throws IOException {
-    assertToken(rule, text);
-    assertEquals(line, scanner.line(), "line of " + rule);
-    assertEquals(column, scanner.column(), "column of " + rule);
-    assertEquals(offset, scanner.offset(), "offset of " + rule);
+  @Override
+  protected int yylength() {
+    return scanner.yylength();
   }
 
-  private void assertEof() throws IOException {
-    assertEquals(State.END_OF_FILE, scanner.yylex());
-    assertTrue(scanner.yyatEOF());
+  @Override
+  protected boolean yyatEOF() {
+    return scanner.yyatEOF();
+  }
+
+  @Override
+  protected int yyline() {
+    return scanner.line();
+  }
+
+  @Override
+  protected int yycolumn() {
+    return scanner.column();
+  }
+
+  @Override
+  protected long yychar() {
+    return scanner.offset();
   }
 
   @Test

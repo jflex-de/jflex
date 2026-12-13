@@ -5,10 +5,10 @@
 
 package de.jflex.testcase.ccl_macros;
 
+import static de.jflex.testing.scan.Chars.hex;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import java.io.IOException;
 import java.io.StringReader;
@@ -101,7 +101,7 @@ import org.junit.jupiter.api.Test;
       "{ ['k']['m'] }",
       "{ [1632-1641][1776-1785] }"
     })
-public class CclmacrosTest implements JFlexTest {
+public class CclmacrosTest extends ScannerTest<Cclmacros, Integer> {
 
   /** {@code {X}} */
   private static final int X_RULE = 10;
@@ -248,29 +248,8 @@ public class CclmacrosTest implements JFlexTest {
     return Character.MIN_HIGH_SURROGATE <= c && c <= Character.MAX_HIGH_SURROGATE;
   }
 
-  private static String hex(int c) {
-    return String.format("U+%04X", c);
-  }
-
-  private Cclmacros scanner;
-
-  private void scan(String input) {
-    scanner = new Cclmacros(new StringReader(input));
-  }
-
-  /** Checks the next token: the matched rule + text and position (from 0). */
-  private void assertToken(int rule, String text, int line, int column) throws IOException {
-    String at = "at line " + line + ", column " + column;
-    assertEquals(rule, scanner.yylex(), "rule " + at);
-    assertEquals(text, scanner.yytext(), "text " + at);
-    assertEquals(text.length(), scanner.yylength(), "length " + at);
-    assertEquals(line, scanner.yyline(), "line " + at);
-    assertEquals(column, scanner.yycolumn(), "column " + at);
-  }
-
-  private void assertEof() throws IOException {
-    assertEquals(Cclmacros.YYEOF, scanner.yylex());
-    assertTrue(scanner.yyatEOF());
+  public CclmacrosTest() {
+    super(Cclmacros::new, Cclmacros::yylex, Cclmacros.YYEOF);
   }
 
   /**

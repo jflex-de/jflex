@@ -96,6 +96,9 @@ methods of `ScannerTest` directly (`yytext()`, `yylength()`, `yyatEOF()`,
       return scanner.line();
     }
 
+Test classes can override `scan`, `assertToken` and `assertEof`. `assertEach`
+calls `assertToken` with the same parameters for each match.
+
 A test class where the length check of `assertToken` is not wanted can override
 `checkLength()` to return `false`. To leave out line/column counting, use only
 the assertions without line/column.

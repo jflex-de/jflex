@@ -5,13 +5,12 @@
 
 package de.jflex.testcase.dot_newline;
 
+import static de.jflex.testing.scan.Chars.hex;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import de.jflex.testing.testsuite.annotations.Warn;
-import java.io.IOException;
 import java.io.StringReader;
 import jflex.l10n.ErrorMessages;
 import org.junit.jupiter.api.Test;
@@ -27,7 +26,7 @@ import org.junit.jupiter.api.Test;
 @TestSpec(
     lex = "src/test/java/de/jflex/testcase/dot_newline/dotnewline.flex",
     // the never-match warning for [^]
-    warnings = @Warn(value = ErrorMessages.NEVER_MATCH, line = 28),
+    warnings = @Warn(value = ErrorMessages.NEVER_MATCH, line = 29),
     quiet = true,
     minimizedDfaStatesCount = 5,
     minimizedDfa = {
@@ -58,7 +57,7 @@ import org.junit.jupiter.api.Test;
       "\uDC00\uDFFF\uD800\uDBFF"
     },
     distinctCharClasses = {"a\n\r\u0085\uDC00"})
-public class DotnewlineTest implements JFlexTest {
+public class DotnewlineTest extends ScannerTest<Dotnewline, Integer> {
 
   /** {@code .} */
   private static final int DOT = 1;
@@ -69,25 +68,8 @@ public class DotnewlineTest implements JFlexTest {
   /** The surrogates, U+D800 to U+DFFF. */
   private static final int SURROGATE = 3;
 
-  private Dotnewline scanner;
-
-  private void scan(String input) {
-    scanner = new Dotnewline(new StringReader(input));
-  }
-
-  /** Checks the next token: the matched rule + text and position (from 0). */
-  private void assertToken(int rule, String text, int line, int column) throws IOException {
-    String at = "at line " + line + ", column " + column;
-    assertEquals(rule, scanner.yylex(), "rule " + at);
-    assertEquals(text, scanner.yytext(), "text " + at);
-    assertEquals(text.length(), scanner.yylength(), "length " + at);
-    assertEquals(line, scanner.yyline(), "line " + at);
-    assertEquals(column, scanner.yycolumn(), "column " + at);
-  }
-
-  private void assertEof() throws IOException {
-    assertEquals(Dotnewline.YYEOF, scanner.yylex());
-    assertTrue(scanner.yyatEOF());
+  public DotnewlineTest() {
+    super(Dotnewline::new, Dotnewline::yylex, Dotnewline.YYEOF);
   }
 
   /** The line terminators of one character. */
@@ -116,10 +98,6 @@ public class DotnewlineTest implements JFlexTest {
       return NEWLINE;
     }
     return isSurrogate(c) ? SURROGATE : DOT;
-  }
-
-  private static String hex(int c) {
-    return String.format("U+%04X", c);
   }
 
   // --- all code points

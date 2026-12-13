@@ -7,6 +7,7 @@ package de.jflex.testcase.macro_exp;
 // file contributed by Stephen Ostermiller
 %%
 %class Macro
+%implements de.jflex.testing.scan.TestScanner
 %integer
 
 %line

@@ -11,6 +11,7 @@ package de.jflex.testcase.ccl_init;
 
 %public
 %class Ccl
+%implements de.jflex.testing.scan.TestScanner
 %int
 
 x = ab

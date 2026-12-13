@@ -5,15 +5,13 @@
 
 package de.jflex.testcase.ccl_esc;
 
+import static de.jflex.testing.scan.Chars.hex;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import de.jflex.testing.testsuite.annotations.Warn;
 import java.io.IOException;
-import java.io.StringReader;
 import jflex.l10n.ErrorMessages;
 import org.junit.jupiter.api.Test;
 
@@ -26,9 +24,9 @@ import org.junit.jupiter.api.Test;
 @TestSpec(
     lex = "src/test/java/de/jflex/testcase/ccl_esc/ccl.flex",
     warnings = {
-      @Warn(value = ErrorMessages.EMPTY_MATCH, line = 42),
-      @Warn(value = ErrorMessages.EMPTY_MATCH, line = 45),
-      @Warn(value = ErrorMessages.EMPTY_MATCH, line = 49)
+      @Warn(value = ErrorMessages.EMPTY_MATCH, line = 43),
+      @Warn(value = ErrorMessages.EMPTY_MATCH, line = 46),
+      @Warn(value = ErrorMessages.EMPTY_MATCH, line = 50)
     },
     quiet = true,
     minimizedDfaStatesCount = 35,
@@ -52,27 +50,23 @@ import org.junit.jupiter.api.Test;
       "{ ['['] }",
       "{ [']'] }"
     })
-public class CclTest implements JFlexTest {
+public class CclTest extends ScannerTest<Ccl, Token> {
 
-  private Ccl scanner;
-
-  private void scan(String input) {
-    scanner = new Ccl(new StringReader(input));
+  public CclTest() {
+    super(Ccl::new, Ccl::yylex, null);
   }
 
-  private void assertToken(Token rule, String text, int line, int column, int state)
+  /**
+   * Checks the next match and the lexical state after it. The last parameter is the state, not the
+   * offset of the inherited method with five parameters.
+   */
+  private void assertToken(Token token, String text, int line, int column, int state)
       throws IOException {
-    String at = "at line " + line + ", column " + column;
-    assertEquals(rule, scanner.yylex(), "rule " + at);
-    assertEquals(text, scanner.yytext(), "text " + at);
-    assertEquals(line, scanner.yyline(), "line " + at);
-    assertEquals(column, scanner.yycolumn(), "column " + at);
-    assertEquals(state, scanner.yystate(), "lexical state after the token " + at);
-  }
-
-  private void assertEof() throws IOException {
-    assertNull(scanner.yylex());
-    assertTrue(scanner.yyatEOF());
+    assertToken(token, text, line, column);
+    assertEquals(
+        state,
+        scanner.yystate(),
+        "lexical state after the token at line " + line + ", column " + column);
   }
 
   /** Starts a scan of {@code <} and the text, and asserts the token for {@code <}. */
@@ -85,14 +79,6 @@ public class CclTest implements JFlexTest {
   private void scanInCdata(String text) throws IOException {
     scanInTag("![CDATA[" + text);
     assertToken(Token.CDATA_START, "![CDATA[", 0, 1, Ccl.IN_CDATA);
-  }
-
-  private static String hex(String text) {
-    StringBuilder result = new StringBuilder();
-    for (char c : text.toCharArray()) {
-      result.append(String.format("\\u%04X", (int) c));
-    }
-    return result.toString();
   }
 
   // --- ["-_."]

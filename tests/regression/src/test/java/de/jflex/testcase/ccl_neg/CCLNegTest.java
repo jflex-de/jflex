@@ -5,12 +5,8 @@
 
 package de.jflex.testcase.ccl_neg;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
-import java.io.IOException;
-import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -36,7 +32,7 @@ import org.junit.jupiter.api.Test;
     charClassesCount = 5,
     sameCharClass = {"a_0\u00E4\uFFFF", " \t\u00A0\u3000", "\r\u000B\u000C\u0085\u2028\u2029"},
     distinctCharClasses = {"a \n\r\uD800"})
-public class CCLNegTest implements JFlexTest {
+public class CCLNegTest extends ScannerTest<CCLNeg, Integer> {
 
   /** {@code [^\n\s]+} */
   private static final int NOT_SPACE = 1;
@@ -47,19 +43,8 @@ public class CCLNegTest implements JFlexTest {
   /** The dot. */
   private static final int DEFAULT = 0;
 
-  private CCLNeg scanner;
-
-  private void scan(String input) {
-    scanner = new CCLNeg(new StringReader(input));
-  }
-
-  private void assertToken(int rule, String text) throws IOException {
-    assertEquals(rule, scanner.yylex(), "rule for " + text);
-    assertEquals(text, scanner.yytext());
-  }
-
-  private void assertEof() throws IOException {
-    assertEquals(-1, scanner.yylex());
+  public CCLNegTest() {
+    super(CCLNeg::new, CCLNeg::yylex, -1);
   }
 
   @Test

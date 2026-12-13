@@ -9,6 +9,7 @@ package de.jflex.testcase.charclass;
 
 %public
 %class CharclassScanner
+%implements de.jflex.testing.scan.TestScanner
 %type State
 
 %unicode

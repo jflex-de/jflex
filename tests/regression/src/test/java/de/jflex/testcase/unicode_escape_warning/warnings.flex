@@ -9,6 +9,7 @@ package de.jflex.testcase.unicode_escape_warning;
 
 %public
 %class Warnings
+%implements de.jflex.testing.scan.TestScanner
 %int
 
 // %unicode // default

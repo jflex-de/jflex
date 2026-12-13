@@ -10,11 +10,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import de.jflex.testing.testsuite.annotations.Warn;
 import java.io.IOException;
-import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -57,35 +56,72 @@ import org.junit.jupiter.api.Test;
       // no rule, start of an identifier, digit, part of an identifier only (U+0660 is a digit)
       "#a0\u0660 "
     })
-public class JavaLexerTest implements JFlexTest {
+public class JavaLexerTest extends ScannerTest<JavaLexer, Token> {
 
   private static final String BACKSLASH = "\\";
 
-  private JavaLexer scanner;
-
-  private void scan(String input) {
-    scanner = new JavaLexer(new StringReader(input));
+  public JavaLexerTest() {
+    super(JavaLexer::new, JavaLexer::yylex, EOF);
   }
 
+  @Override
+  protected String yytext() {
+    return scanner.yytext();
+  }
+
+  @Override
+  protected int yylength() {
+    return scanner.yylength();
+  }
+
+  @Override
+  protected boolean yyatEOF() {
+    return scanner.yyatEOF();
+  }
+
+  @Override
+  protected int yyline() {
+    return scanner.line();
+  }
+
+  @Override
+  protected int yycolumn() {
+    return scanner.column();
+  }
+
+  @Override
+  protected long yychar() {
+    return scanner.offset();
+  }
+
+  /**
+   * Asserts a token plus value. Use with care: for {@code int} or {@code char} values, use {@link
+   * #assertValueToken}, because those would use the inherited method for offsets instead of values.
+   */
   private void assertToken(Token token, String text, int line, int column, Object value)
       throws IOException {
-    String at = "at line " + line + ", column " + column;
-    assertEquals(token, scanner.yylex(), "token " + at);
-    assertEquals(text, scanner.yytext(), "text " + at);
-    assertEquals(line, scanner.line(), "line " + at);
-    assertEquals(column, scanner.column(), "column " + at);
-    assertEquals(value, scanner.value(), "value " + at);
+    assertValueToken(token, text, line, column, value);
+  }
+
+  /**
+   * Asserts a token plus value. Separate from {@code assertToken} for {@code int} and {@code char}.
+   */
+  private void assertValueToken(Token token, String text, int line, int column, Object value)
+      throws IOException {
+    super.assertToken(token, text, line, column);
+    assertEquals(value, scanner.value(), "value at line " + line + ", column " + column);
   }
 
   /** Asserts a token that has no value. */
-  private void assertToken(Token token, String text, int line, int column) throws IOException {
-    assertToken(token, text, line, column, null);
+  @Override
+  protected void assertToken(Token token, String text, int line, int column) throws IOException {
+    assertValueToken(token, text, line, column, null);
   }
 
-  private void assertEof() throws IOException {
-    assertEquals(EOF, scanner.yylex());
-    assertEquals("", scanner.yytext());
-    assertTrue(scanner.yyatEOF());
+  @Override
+  protected void assertEof() throws IOException {
+    super.assertEof();
+    assertEquals("", yytext());
   }
 
   /** Asserts that the input is one token with the given value, at line 0 and column 0. */
@@ -311,13 +347,13 @@ public class JavaLexerTest implements JFlexTest {
   @Test
   public void smallestIntIsOneToken() throws Exception {
     scan("-2147483648\n- 2147483647\n-0xFFF\n-0372\n");
-    assertToken(INTEGER_LITERAL, "-2147483648", 0, 0, Integer.MIN_VALUE);
+    assertValueToken(INTEGER_LITERAL, "-2147483648", 0, 0, Integer.MIN_VALUE);
     assertToken(MINUS, "-", 1, 0);
-    assertToken(INTEGER_LITERAL, "2147483647", 1, 2, Integer.MAX_VALUE);
+    assertValueToken(INTEGER_LITERAL, "2147483647", 1, 2, Integer.MAX_VALUE);
     assertToken(MINUS, "-", 2, 0);
-    assertToken(INTEGER_LITERAL, "0xFFF", 2, 1, 4095);
+    assertValueToken(INTEGER_LITERAL, "0xFFF", 2, 1, 4095);
     assertToken(MINUS, "-", 3, 0);
-    assertToken(INTEGER_LITERAL, "0372", 3, 1, 250);
+    assertValueToken(INTEGER_LITERAL, "0372", 3, 1, 250);
     assertEof();
   }
 
@@ -345,8 +381,8 @@ public class JavaLexerTest implements JFlexTest {
   @Test
   public void hexLiteralOfAtMostEightDigits() throws Exception {
     scan("0x123456789");
-    assertToken(INTEGER_LITERAL, "0x12345678", 0, 0, 0x12345678);
-    assertToken(INTEGER_LITERAL, "9", 0, 10, 9);
+    assertValueToken(INTEGER_LITERAL, "0x12345678", 0, 0, 0x12345678);
+    assertValueToken(INTEGER_LITERAL, "9", 0, 10, 9);
     assertEof();
   }
 
@@ -439,11 +475,11 @@ public class JavaLexerTest implements JFlexTest {
   @Test
   public void characterLiterals() throws Exception {
     scan("'a' '\"' '" + BACKSLASH + "n' '" + BACKSLASH + "'' '" + BACKSLASH + "101'");
-    assertToken(CHARACTER_LITERAL, "a'", 0, 1, 'a');
-    assertToken(CHARACTER_LITERAL, "\"'", 0, 5, '"');
-    assertToken(CHARACTER_LITERAL, BACKSLASH + "n'", 0, 9, '\n');
-    assertToken(CHARACTER_LITERAL, BACKSLASH + "''", 0, 14, '\'');
-    assertToken(CHARACTER_LITERAL, BACKSLASH + "101'", 0, 19, 'A');
+    assertValueToken(CHARACTER_LITERAL, "a'", 0, 1, 'a');
+    assertValueToken(CHARACTER_LITERAL, "\"'", 0, 5, '"');
+    assertValueToken(CHARACTER_LITERAL, BACKSLASH + "n'", 0, 9, '\n');
+    assertValueToken(CHARACTER_LITERAL, BACKSLASH + "''", 0, 14, '\'');
+    assertValueToken(CHARACTER_LITERAL, BACKSLASH + "101'", 0, 19, 'A');
     assertEquals(JavaLexer.YYINITIAL, scanner.yystate());
     assertEof();
   }

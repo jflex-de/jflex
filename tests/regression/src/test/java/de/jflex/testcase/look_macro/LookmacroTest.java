@@ -5,13 +5,9 @@
 
 package de.jflex.testcase.look_macro;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import java.io.IOException;
-import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -33,7 +29,7 @@ import org.junit.jupiter.api.Test;
       " _-@\u0000\u0661\uD83D\uDE00"
     },
     distinctCharClasses = {" \n\u0085\r!#05:<>afo\uD800"})
-public class LookmacroTest implements JFlexTest {
+public class LookmacroTest extends ScannerTest<Lookmacro, Integer> {
 
   /** {@code {bar}/{foo}} */
   private static final int BAR = 1;
@@ -50,32 +46,14 @@ public class LookmacroTest implements JFlexTest {
   /** {@code (.)} */
   private static final int OTHER = 0;
 
-  private Lookmacro scanner;
-
-  private void scan(String input) {
-    scanner = new Lookmacro(new StringReader(input));
-  }
-
-  private void assertToken(int rule, String text, int line, int column) throws IOException {
-    String at = "at line " + line + ", column " + column;
-    assertEquals(rule, scanner.yylex(), "rule " + at);
-    assertEquals(text, scanner.yytext(), "text " + at);
-    assertEquals(text.length(), scanner.yylength(), "length " + at);
-    assertEquals(line, scanner.yyline(), "line " + at);
-    assertEquals(column, scanner.yycolumn(), "column " + at);
-  }
-
-  private void assertEof() throws IOException {
-    assertEquals(Lookmacro.YYEOF, scanner.yylex());
-    assertTrue(scanner.yyatEOF());
+  public LookmacroTest() {
+    super(Lookmacro::new, Lookmacro::yylex, Lookmacro.YYEOF);
   }
 
   /** Checks that the scanner matches every character of the one-line input with {@code (.)}. */
   private void assertOnlyFallback(String input) throws IOException {
     scan(input);
-    for (int i = 0; i < input.length(); i++) {
-      assertToken(OTHER, input.substring(i, i + 1), 0, i);
-    }
+    assertEach(OTHER, input, 0, 0);
     assertEof();
   }
 

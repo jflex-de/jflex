@@ -5,13 +5,9 @@
 
 package de.jflex.testcase.empty_string;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import java.io.IOException;
-import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -67,7 +63,7 @@ import org.junit.jupiter.api.Test;
       "{ ['{'] }",
       "{ ['}'] }"
     })
-public class EmptyStringTest implements JFlexTest {
+public class EmptyStringTest extends ScannerTest<EmptyString, Integer> {
 
   /** {@code "<" ("" | a* b) ">"} */
   private static final int FIRST_ALTERNATIVE = 1;
@@ -84,20 +80,8 @@ public class EmptyStringTest implements JFlexTest {
   /** {@code [^]} */
   private static final int OTHER = 0;
 
-  private EmptyString scanner;
-
-  private void scan(String input) {
-    scanner = new EmptyString(new StringReader(input));
-  }
-
-  private void assertToken(int rule, String text) throws IOException {
-    assertEquals(rule, scanner.yylex(), "rule for " + text);
-    assertEquals(text, scanner.yytext());
-  }
-
-  private void assertEof() throws IOException {
-    assertEquals(EmptyString.YYEOF, scanner.yylex());
-    assertTrue(scanner.yyatEOF());
+  public EmptyStringTest() {
+    super(EmptyString::new, EmptyString::yylex, EmptyString.YYEOF);
   }
 
   private void assertTokens(int rule, String... texts) throws IOException {
@@ -110,9 +94,7 @@ public class EmptyStringTest implements JFlexTest {
 
   private void assertOnlyFallback(String input) throws IOException {
     scan(input);
-    for (int i = 0; i < input.length(); i++) {
-      assertToken(OTHER, input.substring(i, i + 1));
-    }
+    assertEach(OTHER, input);
     assertEof();
   }
 

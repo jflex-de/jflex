@@ -5,12 +5,8 @@
 
 package de.jflex.testcase.charclass;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
-import java.io.IOException;
-import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 
 /** Test character class syntax. */
@@ -36,27 +32,18 @@ import org.junit.jupiter.api.Test;
       " \n#%\'P[^{}0\u00E4"
     },
     distinctCharClasses = {"!\"$&(,-.4@ACGHKMNOQRSTUVWXYZ\\]_ag "})
-public class CharclassTest implements JFlexTest {
+public class CharclassTest extends ScannerTest<CharclassScanner, State> {
 
-  private CharclassScanner scanner;
-
-  /** Checks rule and text of the next token. */
-  private void assertToken(State rule, String text) throws IOException {
-    assertEquals(rule, scanner.yylex(), "rule for " + text);
-    assertEquals(text, scanner.yytext());
-  }
-
-  private void assertEof() throws IOException {
-    assertEquals(State.END_OF_FILE, scanner.yylex());
+  public CharclassTest() {
+    super(CharclassScanner::new, CharclassScanner::yylex, State.END_OF_FILE);
   }
 
   @Test
   public void nested() throws Exception {
-    scanner =
-        createScanner(
-            "4 score and 7 years ago our fathers brought forth on this continent\n"
-                + "a new nation, living and dead who struggled here have consecrated\n"
-                + "it far above our poor power to add or detract.\n");
+    scan(
+        "4 score and 7 years ago our fathers brought forth on this continent\n"
+            + "a new nation, living and dead who struggled here have consecrated\n"
+            + "it far above our poor power to add or detract.\n");
     assertToken(State.NESTED_AZ47, "4");
     assertToken(State.NESTED_AZ47, "score");
     assertToken(State.NESTED_AZ47, "and");
@@ -98,7 +85,7 @@ public class CharclassTest implements JFlexTest {
 
   @Test
   public void test() throws Exception {
-    scanner = createScanner("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+    scan("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
     assertToken(State.SUBSTRACT_AGCGZ, "AB");
     assertToken(State.NOT_ABC_ABZ, "C");
     assertToken(State.SUBSTRACT_AGCGZ, "DEF");
@@ -123,16 +110,15 @@ public class CharclassTest implements JFlexTest {
 
   @Test
   public void subtraction() throws Exception {
-    scanner =
-        createScanner(
-            ""
-                + "-K-\n" // /[^[^-KO--O]]+/ matched `-K-`
-                + "-G-\n"
-                + "-MOON-\n"
-                + "-NOON-\n"
-                + "-QQQ-\n"
-                + "-RRR-\n"
-                + "SSS\n");
+    scan(
+        ""
+            + "-K-\n" // /[^[^-KO--O]]+/ matched `-K-`
+            + "-G-\n"
+            + "-MOON-\n"
+            + "-NOON-\n"
+            + "-QQQ-\n"
+            + "-RRR-\n"
+            + "SSS\n");
     assertToken(State.NOT_KOO, "-K-");
     assertToken(State.NOT_KOO, "-");
     assertToken(State.NOT_GMM, "G");
@@ -155,16 +141,15 @@ public class CharclassTest implements JFlexTest {
 
   @Test
   public void inter() throws Exception {
-    scanner =
-        createScanner(
-            ""
-                + "TTT\n" // /[\p{L}&&[T||\p{N}]]+/ matched `TTT`
-                + "-UUU-\n"
-                + "-VVV-\n"
-                + "-WWW-\n"
-                + "-XXX-\n"
-                + "-YYY-\n"
-                + "-ZZZ-");
+    scan(
+        ""
+            + "TTT\n" // /[\p{L}&&[T||\p{N}]]+/ matched `TTT`
+            + "-UUU-\n"
+            + "-VVV-\n"
+            + "-WWW-\n"
+            + "-XXX-\n"
+            + "-YYY-\n"
+            + "-ZZZ-");
     assertToken(State.INTER_PLN, "TTT");
     assertToken(State.INTER_TUV_UA, "-UUU-");
     assertToken(State.NOT_KOO, "-");
@@ -185,19 +170,18 @@ public class CharclassTest implements JFlexTest {
 
   @Test
   public void symetricDifference() throws Exception {
-    scanner =
-        createScanner(
-            "-,,,-\n"
-                + "-!!!-\n"
-                + "&+&+&\n"
-                + "-//..-\n"
-                + "(-(((-)\n"
-                + "[-[[[-]\n"
-                + "!$```$!\n"
-                + "-_!_||_!_-\n"
-                + "<-@@@->\n"
-                + "{-\\\\\\-}\n"
-                + "/??\";\"??/\n");
+    scan(
+        "-,,,-\n"
+            + "-!!!-\n"
+            + "&+&+&\n"
+            + "-//..-\n"
+            + "(-(((-)\n"
+            + "[-[[[-]\n"
+            + "!$```$!\n"
+            + "-_!_||_!_-\n"
+            + "<-@@@->\n"
+            + "{-\\\\\\-}\n"
+            + "/??\";\"??/\n");
     assertToken(State.NOT_KOO, "-");
     assertToken(State.INTER_PUNCTUATION1, ",,,");
     assertToken(State.NOT_KOO, "-");
@@ -223,9 +207,5 @@ public class CharclassTest implements JFlexTest {
     assertToken(State.SYM_9, "\";\"");
     assertToken(State.SYM_2, "/");
     assertEof();
-  }
-
-  private static CharclassScanner createScanner(String content) throws IOException {
-    return new CharclassScanner(new StringReader(content));
   }
 }
