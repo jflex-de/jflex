@@ -13,7 +13,7 @@ Suite of tools to create the tests in `tests/unicode/src/test/java/de/jflex/test
    [UcdReleases.java](../../ucd/UcdReleases.java). The tests are generated for every version in
    it.
 
-2. Run the script, which needs `google-java-format`
+2. Run the script, which needs JDK 21+, for google-java-format
 
    ```sh
    scripts/gen-unicode-tests.sh

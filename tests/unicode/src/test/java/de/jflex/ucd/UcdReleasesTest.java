@@ -40,7 +40,7 @@ public class UcdReleasesTest {
     List<Version> versions = UcdReleases.versions();
 
     assertEquals("1.1.5", versions.get(0).toString());
-    assertEquals("12.1.0", versions.get(versions.size() - 1).toString());
+    assertEquals("13.0.0", versions.get(versions.size() - 1).toString());
   }
 
   @Test

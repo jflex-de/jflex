@@ -22,8 +22,9 @@ import java.util.stream.Stream;
  * that make up each of them.
  *
  * <p>A version often needs more than one download. Update releases only have the files that
- * changed, the releases before 3.2 have no {@code DerivedAge.txt}, and the emoji data of 8.0 and
- * later is published separately.
+ * changed, the releases before 3.2 have no {@code DerivedAge.txt}, and the emoji data of 8.0 to
+ * 12.1 is published separately. Since 13.0 it is in the zip file under {@code
+ * emoji/emoji-data.txt}.
  */
 public final class UcdReleases {
 
@@ -61,6 +62,7 @@ public final class UcdReleases {
     add("11.0.0", "ucd_11_0", "emoji_11_0");
     add("12.0.0", "ucd_12_0", "emoji_12_0");
     add("12.1.0", "ucd_12_1", "emoji_12_1");
+    add("13.0.0", "ucd_13_0");
   }
 
   private static void add(String version, String... releases) {

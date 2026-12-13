@@ -189,6 +189,7 @@
                 <lexDefinition>${unicode.specs.dir}/unicode_11_0</lexDefinition>
                 <lexDefinition>${unicode.specs.dir}/unicode_12_0</lexDefinition>
                 <lexDefinition>${unicode.specs.dir}/unicode_12_1</lexDefinition>
+                <lexDefinition>${unicode.specs.dir}/unicode_13_0</lexDefinition>
               </lexDefinitions>
             </configuration>
           </execution>
@@ -795,6 +796,16 @@
               <url>${ucd.url}/zipped/12.1.0/UCD.zip</url>
               <outputDirectory>${ucd.dir}/ucd_12_1</outputDirectory>
               <sha256>25ba51a0d4c6fa41047b7a5e5733068d4a734588f055f61e85f450097834a0a6</sha256>
+              <unpack>true</unpack>
+            </configuration>
+          </execution>
+          <execution>
+            <id>ucd_13_0</id>
+            <goals><goal>wget</goal></goals>
+            <configuration>
+              <url>${ucd.url}/zipped/13.0.0/UCD.zip</url>
+              <outputDirectory>${ucd.dir}/ucd_13_0</outputDirectory>
+              <sha256>2f76973b4d36ae45584f5a45ec65b47138932d777dd23a5669c89535ef3da951</sha256>
               <unpack>true</unpack>
             </configuration>
           </execution>
