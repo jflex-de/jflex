@@ -18,7 +18,7 @@ import de.jflex.ucd_generator.ucd.UnicodeData;
 %unicode
 %eofclose
 
-%state BEGIN_RANGE, END_RANGE, PROPERTY_NAME
+%state BEGIN_RANGE, END_RANGE, PROPERTY_NAME, PROPERTY_VALUE
 
 %int
 %function scan
@@ -32,10 +32,15 @@ Hex = [0-9A-Fa-f]{4,6}
 Spaces = [ \t]*
 NL = \n | \r | \r\n
 ItemSeparator = {Spaces} ";" {Spaces}
+Name = [^ \t\r\n#;]+
 
 %%
 
 <YYINITIAL> {
+  /* # @missing: 0000..10FFFF; InCB; None */
+  "#" {Spaces} "@missing:" {Spaces} {Hex} ".." {Hex} {ItemSeparator} {Name} {ItemSeparator} {Name} {Spaces} {NL}
+                           { addDefaultPropertyValue(yytext()); }
+
   {Spaces} ("#" .*)? {NL} { }
 
   {Hex} { start = Integer.parseInt(yytext(), 16); yybegin(BEGIN_RANGE); }
@@ -43,24 +48,35 @@ ItemSeparator = {Spaces} ";" {Spaces}
 
 <BEGIN_RANGE> {
   ".." { yybegin(END_RANGE); }
-  
+
   {ItemSeparator} { end = start; yybegin(PROPERTY_NAME); }
 }
 
 <END_RANGE> {
   {Hex} { end = Integer.parseInt(yytext(), 16); }
-  
+
   {ItemSeparator} { yybegin(PROPERTY_NAME); }
 }
 
 <PROPERTY_NAME> {
-  [^ \t\r\n#]+   { propertyName = yytext(); }
+  {Name}   { propertyName = yytext(); }
+
+  /* 094D ; InCB; Linker: an enumerated property, in DerivedCoreProperties.txt since Unicode 15.1 */
+  {ItemSeparator} { yybegin(PROPERTY_VALUE); }
 
   {Spaces} ("#" .*)? {NL} { addCurrentInterval(); yybegin(YYINITIAL); }
 }
 
+<PROPERTY_VALUE> {
+  {Name}   { propertyValue = yytext(); }
+
+  {Spaces} ("#" .*)? {NL} { addCurrentEnumInterval(); yybegin(YYINITIAL); }
+}
+
 <YYINITIAL> {
   <PROPERTY_NAME> {
-    <<EOF>> { addPropertyIntervals(); return 0; }
+    <PROPERTY_VALUE> {
+      <<EOF>> { addPropertyIntervals(); return 0; }
+    }
   }
 }

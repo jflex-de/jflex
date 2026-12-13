@@ -143,17 +143,39 @@ final class UcdText {
 
   /**
    * The ranges of each property in {@code PropList.txt} or {@code DerivedCoreProperties.txt} from
-   * Unicode 3.1 on, in file order and as in the file: surrogates included.
+   * Unicode 3.1 on, in file order and as in the file: surrogates included. Lines with a third field
+   * belong to an enumerated property, see {@link #enumeratedProperty}.
    */
   static Map<String, List<Range>> binaryProperties(File file) throws IOException {
     Map<String, List<Range>> properties = new LinkedHashMap<>();
     for (String line : lines(file)) {
-      Range range = parseRange(stripComment(line));
+      String data = stripComment(line);
+      Range range = data.indexOf(';') == data.lastIndexOf(';') ? parseRange(data) : null;
       if (range != null) {
         add(properties, range.value, range);
       }
     }
     return properties;
+  }
+
+  /**
+   * The ranges of an enumerated property in {@code DerivedCoreProperties.txt} plus their values.
+   * Lines of the form {@code XXXX..YYYY ; property; value}, in file order.
+   *
+   * @param property the name as in the file, e.g. {@code InCB}
+   */
+  static List<Range> enumeratedProperty(File file, String property) throws IOException {
+    List<Range> ranges = new ArrayList<>();
+    for (String line : lines(file)) {
+      String[] fields = stripComment(line).split(";");
+      if (fields.length == 3 && fields[1].trim().equals(property)) {
+        Range range = parseRange(fields[0] + ";" + fields[2]);
+        if (range != null) {
+          ranges.add(range);
+        }
+      }
+    }
+    return ranges;
   }
 
   /**
