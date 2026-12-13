@@ -9,6 +9,7 @@ package de.jflex.testcase.ccl_esc;
 
 %public
 %class Ccl
+%implements de.jflex.testing.scan.TestScanner
 %type Token
 
 %line

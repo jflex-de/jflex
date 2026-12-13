@@ -6,13 +6,11 @@
 package de.jflex.testcase.genlook;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import de.jflex.testing.testsuite.annotations.Warn;
 import java.io.IOException;
-import java.io.StringReader;
 import jflex.l10n.ErrorMessages;
 import org.junit.jupiter.api.Test;
 
@@ -24,12 +22,12 @@ import org.junit.jupiter.api.Test;
 @TestSpec(
     lex = "src/test/java/de/jflex/testcase/genlook/genlook.flex",
     // the empty-match warning for "c"?
-    warnings = @Warn(value = ErrorMessages.EMPTY_MATCH, line = 33),
+    warnings = @Warn(value = ErrorMessages.EMPTY_MATCH, line = 34),
     quiet = true,
     minimizedDfaStatesCount = 16,
     charClassesCount = 4,
     charClasses = {"{ [0-'`']['d'-1114111] }", "{ ['a'] }", "{ ['b'] }", "{ ['c'] }"})
-public class GenlookTest implements JFlexTest {
+public class GenlookTest extends ScannerTest<Genlook, Integer> {
 
   /** {@code "aa"|"a"/"a"+} */
   private static final int A = 1;
@@ -45,25 +43,23 @@ public class GenlookTest implements JFlexTest {
 
   // The rules "c"? (4) and [^] in END (5) cannot fire
 
-  private Genlook scanner;
-
-  private void scan(String input) {
-    scanner = new Genlook(new StringReader(input));
+  public GenlookTest() {
+    super(Genlook::new, Genlook::yylex, Genlook.YYEOF);
   }
 
-  private void assertToken(int rule, String text, int line, int column) throws IOException {
-    String at = "at line " + line + ", column " + column;
-    assertEquals(rule, scanner.yylex(), "rule " + at);
-    assertEquals(text, scanner.yytext(), "text " + at);
-    assertEquals(text.length(), scanner.yylength(), "length " + at);
-    assertEquals(line, scanner.yyline(), "line " + at);
-    assertEquals(column, scanner.yycolumn(), "column " + at);
-    assertEquals(Genlook.YYINITIAL, scanner.yystate(), "lexical state " + at);
+  /** Also checks that the lexical state does not change. */
+  @Override
+  protected void assertToken(Integer token, String text, int line, int column) throws IOException {
+    super.assertToken(token, text, line, column);
+    assertEquals(
+        Genlook.YYINITIAL,
+        scanner.yystate(),
+        "lexical state at line " + line + ", column " + column);
   }
 
-  private void assertEof() throws IOException {
-    assertEquals(Genlook.YYEOF, scanner.yylex());
-    assertTrue(scanner.yyatEOF());
+  @Override
+  protected void assertEof() throws IOException {
+    super.assertEof();
     assertEquals(Genlook.YYINITIAL, scanner.yystate(), "lexical state at EOF");
   }
 

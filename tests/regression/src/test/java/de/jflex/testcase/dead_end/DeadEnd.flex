@@ -9,6 +9,7 @@ package de.jflex.testcase.dead_end;
 
 %public
 %class DeadEnd
+%implements de.jflex.testing.scan.TestScanner
 %integer
 
 %unicode

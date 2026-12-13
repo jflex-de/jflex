@@ -5,13 +5,9 @@
 
 package de.jflex.testcase.unicode_escape_warning;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import de.jflex.testing.testsuite.annotations.Warn;
-import java.io.IOException;
-import java.io.StringReader;
 import jflex.l10n.ErrorMessages;
 import org.junit.jupiter.api.Test;
 
@@ -23,27 +19,24 @@ import org.junit.jupiter.api.Test;
 @TestSpec(
     lex = "src/test/java/de/jflex/testcase/unicode_escape_warning/warnings.flex",
     warnings = {
-      @Warn(value = ErrorMessages.UNICODE_TOO_LONG, line = 28, column = 7),
       @Warn(value = ErrorMessages.UNICODE_TOO_LONG, line = 29, column = 7),
-      @Warn(value = ErrorMessages.UNICODE_TOO_LONG, line = 30, column = 9),
-      @Warn(value = ErrorMessages.UNICODE_TOO_LONG, line = 32, column = 8),
+      @Warn(value = ErrorMessages.UNICODE_TOO_LONG, line = 30, column = 7),
+      @Warn(value = ErrorMessages.UNICODE_TOO_LONG, line = 31, column = 9),
       @Warn(value = ErrorMessages.UNICODE_TOO_LONG, line = 33, column = 8),
-      @Warn(value = ErrorMessages.UNICODE_TOO_LONG, line = 34, column = 10)
+      @Warn(value = ErrorMessages.UNICODE_TOO_LONG, line = 34, column = 8),
+      @Warn(value = ErrorMessages.UNICODE_TOO_LONG, line = 35, column = 10)
     },
     sysout = "src/test/java/de/jflex/testcase/unicode_escape_warning/sys-out.txt",
     quiet = true)
-public class WarningsTest implements JFlexTest {
+public class WarningsTest extends ScannerTest<Warnings, Integer> {
 
-  private Warnings scanner;
-
-  private void assertToken(int rule, String text) throws IOException {
-    assertEquals(rule, scanner.yylex(), "rule for " + text);
-    assertEquals(text, scanner.yytext());
+  public WarningsTest() {
+    super(Warnings::new, Warnings::yylex, Warnings.YYEOF);
   }
 
   @Test
   public void run() throws java.io.IOException {
-    scanner = new Warnings(new StringReader("013245020210ab121201ab0"));
+    scan("013245020210ab121201ab0");
     assertToken(0, "0");
     assertToken(1, "1");
     assertToken(3, "3");
@@ -58,6 +51,6 @@ public class WarningsTest implements JFlexTest {
     assertToken(10, "120");
     assertToken(11, "1ab");
     assertToken(0, "0");
-    assertEquals(-1, scanner.yylex());
+    assertEof();
   }
 }

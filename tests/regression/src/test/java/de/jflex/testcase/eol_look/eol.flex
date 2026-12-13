@@ -9,6 +9,7 @@ package de.jflex.testcase.eol_look;
 
 %public
 %class Eol
+%implements de.jflex.testing.scan.TestScanner
 %integer
 
 %line

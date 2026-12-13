@@ -9,6 +9,7 @@ package de.jflex.testcase.dot_newline;
 
 %public
 %class Dotnewline
+%implements de.jflex.testing.scan.TestScanner
 %integer
 %line
 %column

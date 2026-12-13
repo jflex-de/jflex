@@ -5,11 +5,11 @@
 
 package de.jflex.testcase.ccl_pre;
 
+import static de.jflex.testing.scan.Chars.hex;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import java.io.IOException;
 import java.io.StringReader;
@@ -49,7 +49,7 @@ import org.junit.jupiter.api.Test;
       "aZ$_\u00E9\u03B1\uD801\uDC00"
     },
     distinctCharClasses = {"0 \na@\u0085"})
-public class CclPreTest implements JFlexTest {
+public class CclPreTest extends ScannerTest<Ccl, Integer> {
 
   /** {@code [\@]* [:jletter:] [:jletterdigit:]*} */
   private static final int IDENTIFIER = 1;
@@ -60,25 +60,8 @@ public class CclPreTest implements JFlexTest {
   /** No rule matches, the scanner throws. */
   private static final int NO_MATCH = -2;
 
-  private Ccl scanner;
-
-  private void scan(String input) {
-    scanner = new Ccl(new StringReader(input));
-  }
-
-  /** Checks the next token: the matched rule + text and position (from 0). */
-  private void assertToken(int rule, String text, int line, int column) throws IOException {
-    String at = "at line " + line + ", column " + column;
-    assertEquals(rule, scanner.yylex(), "rule " + at);
-    assertEquals(text, scanner.yytext(), "text " + at);
-    assertEquals(text.length(), scanner.yylength(), "length " + at);
-    assertEquals(line, scanner.yyline(), "line " + at);
-    assertEquals(column, scanner.yycolumn(), "column " + at);
-  }
-
-  private void assertEof() throws IOException {
-    assertEquals(Ccl.YYEOF, scanner.yylex());
-    assertTrue(scanner.yyatEOF());
+  public CclPreTest() {
+    super(Ccl::new, Ccl::yylex, Ccl.YYEOF);
   }
 
   /** Checks that no rule matches at the current position. */
@@ -108,10 +91,6 @@ public class CclPreTest implements JFlexTest {
       return IDENTIFIER;
     }
     return isExcludedFromDot(c) ? NO_MATCH : FALLBACK;
-  }
-
-  private static String hex(int c) {
-    return String.format("U+%04X", c);
   }
 
   /**

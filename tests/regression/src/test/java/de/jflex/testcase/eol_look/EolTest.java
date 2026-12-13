@@ -5,14 +5,10 @@
 
 package de.jflex.testcase.eol_look;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import de.jflex.testing.testsuite.annotations.Warn;
 import java.io.IOException;
-import java.io.StringReader;
 import jflex.l10n.ErrorMessages;
 import org.junit.jupiter.api.Test;
 
@@ -26,7 +22,7 @@ import org.junit.jupiter.api.Test;
 @TestSpec(
     lex = "src/test/java/de/jflex/testcase/eol_look/eol.flex",
     // the never-match warning for "bb"$
-    warnings = @Warn(value = ErrorMessages.NEVER_MATCH, line = 26),
+    warnings = @Warn(value = ErrorMessages.NEVER_MATCH, line = 27),
     quiet = true,
     minimizedDfaStatesCount = 16,
     minimizedDfa = {
@@ -74,7 +70,7 @@ import org.junit.jupiter.api.Test;
       "{ ['y'] }",
       "{ ['z'] }"
     })
-public class EolTest implements JFlexTest {
+public class EolTest extends ScannerTest<Eol, Integer> {
 
   /** {@code "aa"|"a" / "x"|"xy"|"zzz"|"zy"} */
   private static final int NORMAL = 1;
@@ -88,36 +84,14 @@ public class EolTest implements JFlexTest {
   /** {@code [^]} */
   private static final int OTHER = 0;
 
-  private Eol scanner;
-
-  private void scan(String input) {
-    scanner = new Eol(new StringReader(input));
-  }
-
-  /**
-   * Checks the next token: the matched rule + text and position (from 0). The text and its length
-   * are without the lookahead.
-   */
-  private void assertToken(int rule, String text, int line, int column) throws IOException {
-    String at = "at line " + line + ", column " + column;
-    assertEquals(rule, scanner.yylex(), "rule " + at);
-    assertEquals(text, scanner.yytext(), "text " + at);
-    assertEquals(text.length(), scanner.yylength(), "length " + at);
-    assertEquals(line, scanner.yyline(), "line " + at);
-    assertEquals(column, scanner.yycolumn(), "column " + at);
-  }
-
-  private void assertEof() throws IOException {
-    assertEquals(Eol.YYEOF, scanner.yylex());
-    assertTrue(scanner.yyatEOF());
+  public EolTest() {
+    super(Eol::new, Eol::yylex, Eol.YYEOF);
   }
 
   /** Checks that the scanner matches every character of the one-line input with {@code [^]}. */
   private void assertOnlyFallback(String input) throws IOException {
     scan(input);
-    for (int i = 0; i < input.length(); i++) {
-      assertToken(OTHER, input.substring(i, i + 1), 0, i);
-    }
+    assertEach(OTHER, input, 0, 0);
     assertEof();
   }
 

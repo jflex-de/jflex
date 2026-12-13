@@ -5,13 +5,8 @@
 
 package de.jflex.testcase.dot_jlex;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
-import java.io.IOException;
-import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -39,7 +34,7 @@ import org.junit.jupiter.api.Test;
     },
     charClassesCount = 3,
     charClasses = {"{ [0-9][11-55295][57344-1114111] }", "{ [10] }", "{ [55296-57343] }"})
-public class DotJlexTest implements JFlexTest {
+public class DotJlexTest extends ScannerTest<Dotjlex, Integer> {
 
   /** {@code .} */
   private static final int DOT = 1;
@@ -50,20 +45,8 @@ public class DotJlexTest implements JFlexTest {
   /** {@code [^]}, which is left with the unpaired surrogates. */
   private static final int SURROGATE = 3;
 
-  private Dotjlex scanner;
-
-  private void scan(String input) {
-    scanner = new Dotjlex(new StringReader(input));
-  }
-
-  private void assertToken(int rule, String text) throws IOException {
-    assertEquals(rule, scanner.yylex(), "rule for " + text);
-    assertEquals(text, scanner.yytext());
-  }
-
-  private void assertEof() throws IOException {
-    assertEquals(Dotjlex.YYEOF, scanner.yylex());
-    assertTrue(scanner.yyatEOF());
+  public DotJlexTest() {
+    super(Dotjlex::new, Dotjlex::yylex, Dotjlex.YYEOF);
   }
 
   @Test

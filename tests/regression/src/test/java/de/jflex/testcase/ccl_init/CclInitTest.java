@@ -5,12 +5,8 @@
 
 package de.jflex.testcase.ccl_init;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
-import java.io.IOException;
-import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -37,7 +33,7 @@ import org.junit.jupiter.api.Test;
     },
     charClassesCount = 3,
     charClasses = {"{ [0-'`']['c'-1114111] }", "{ ['a'] }", "{ ['b'] }"})
-public class CclInitTest implements JFlexTest {
+public class CclInitTest extends ScannerTest<Ccl, Integer> {
 
   /** {@code {x}}, which is {@code ab} */
   private static final int X = 0;
@@ -45,19 +41,8 @@ public class CclInitTest implements JFlexTest {
   /** {@code [^]} */
   private static final int OTHER = 1;
 
-  private Ccl scanner;
-
-  private void scan(String input) {
-    scanner = new Ccl(new StringReader(input));
-  }
-
-  private void assertToken(int rule, String text) throws IOException {
-    assertEquals(rule, scanner.yylex(), "rule for " + text);
-    assertEquals(text, scanner.yytext());
-  }
-
-  private void assertEof() throws IOException {
-    assertEquals(Ccl.YYEOF, scanner.yylex());
+  public CclInitTest() {
+    super(Ccl::new, Ccl::yylex, Ccl.YYEOF);
   }
 
   @Test

@@ -8,6 +8,7 @@ package de.jflex.testcase.macro_exp;
 %%
 
 %class MacroPrec
+%implements de.jflex.testing.scan.TestScanner
 %integer
 
 %line

@@ -10,6 +10,7 @@ package de.jflex.testcase.include_in_rules;
 %unicode
 %public
 %class IncludeInRulesOrderScanner
+%implements de.jflex.testing.scan.TestScanner
 %type int
 
 LETTER = [a-z]

@@ -9,6 +9,7 @@ package de.jflex.testcase.caseless_max_codepoint;
 
 %public
 %class CaselessAnyJlex
+%implements de.jflex.testing.scan.TestScanner
 
 %integer
 

@@ -5,6 +5,7 @@
 
 package de.jflex.testcase.ccl_16;
 
+import static de.jflex.testing.scan.Chars.hex;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -52,14 +53,6 @@ public class Ccl16Test implements JFlexTest {
   private void assertEof() throws IOException {
     assertEquals(CclScanner.YYEOF, scanner.yylex());
     assertTrue(scanner.yyatEOF());
-  }
-
-  private static String hex(String text) {
-    StringBuilder result = new StringBuilder();
-    for (char c : text.toCharArray()) {
-      result.append(String.format("\\u%04X", (int) c));
-    }
-    return result.toString();
   }
 
   /** The input of the test when the bug was found. */

@@ -6,13 +6,11 @@
 package de.jflex.testcase.genlook2;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.jflex.testcase.spoon_feed_reader.SpoonFeedMaxCharsReaderWrapper;
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import java.io.IOException;
-import java.io.Reader;
 import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 
@@ -50,7 +48,7 @@ import org.junit.jupiter.api.Test;
     },
     charClassesCount = 3,
     charClasses = {"{ [0-'`']['c'-1114111] }", "{ ['a'] }", "{ ['b'] }"})
-public class Genlook2Test implements JFlexTest {
+public class Genlook2Test extends ScannerTest<Genlook2, Integer> {
 
   /** {@code "a"+/"b"+} */
   private static final int LOOK = 1;
@@ -64,10 +62,9 @@ public class Genlook2Test implements JFlexTest {
   /** Lengths of runs below, at and above the size of the buffer. */
   private static final int[] RUNS = {1, 2, 9, 10, 11};
 
-  private Genlook2 scanner;
-
-  /** What is scanned, for the failure message. */
-  private String scanned;
+  public Genlook2Test() {
+    super(Genlook2::new, Genlook2::yylex, Genlook2.YYEOF);
+  }
 
   /**
    * Starts a scanner on the input.
@@ -77,25 +74,15 @@ public class Genlook2Test implements JFlexTest {
    *     buffer.
    */
   private void scan(String input, boolean spoonFeed) {
-    Reader reader = new StringReader(input);
+    scan(input);
     if (spoonFeed) {
-      reader = new SpoonFeedMaxCharsReaderWrapper(1, reader);
+      scanner = new Genlook2(new SpoonFeedMaxCharsReaderWrapper(1, new StringReader(input)));
     }
-    scanner = new Genlook2(reader);
-    scanned = (spoonFeed ? " in spoon-fed " : " in ") + input;
   }
 
-  private void assertToken(int rule, String text, int offset) throws IOException {
-    String at = "at offset " + offset + scanned;
-    assertEquals(rule, scanner.yylex(), "rule " + at);
-    assertEquals(text, scanner.yytext(), "text " + at);
-    assertEquals(text.length(), scanner.yylength(), "length " + at);
-    assertEquals(offset, scanner.yychar(), "offset " + at);
-  }
-
-  private void assertEof() throws IOException {
-    assertEquals(Genlook2.YYEOF, scanner.yylex(), "EOF" + scanned);
-    assertTrue(scanner.yyatEOF());
+  private void assertToken(int token, String text, int offset) throws IOException {
+    assertToken(token, text);
+    assertEquals(offset, yychar(), "offset of '" + text + "'");
   }
 
   private static String repeat(char c, int count) {

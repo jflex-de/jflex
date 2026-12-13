@@ -11,6 +11,7 @@ Identifier = [\@]* [:jletter:] [:jletterdigit:]*
 
 %public
 %class Ccl
+%implements de.jflex.testing.scan.TestScanner
 
 %int
 

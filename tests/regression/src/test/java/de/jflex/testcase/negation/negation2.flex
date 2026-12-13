@@ -9,6 +9,7 @@ package de.jflex.testcase.negation;
 
 %public
 %class Negation2
+%implements de.jflex.testing.scan.TestScanner
 %integer
 
 %line

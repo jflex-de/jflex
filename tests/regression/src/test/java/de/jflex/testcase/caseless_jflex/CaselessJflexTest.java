@@ -5,13 +5,8 @@
 
 package de.jflex.testcase.caseless_jflex;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
-import java.io.IOException;
-import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -43,23 +38,10 @@ import org.junit.jupiter.api.Test;
       "{ ['l'] }",
       "{ ['o'] }"
     })
-public class CaselessJflexTest implements JFlexTest {
+public class CaselessJflexTest extends ScannerTest<CaselessScanner, State> {
 
-  private CaselessScanner scanner;
-
-  private void scan(String input) {
-    scanner = new CaselessScanner(new StringReader(input));
-  }
-
-  /** Checks the next token: the matched rule and text. */
-  private void assertToken(State rule, String text) throws IOException {
-    assertEquals(rule, scanner.yylex(), "rule for " + text);
-    assertEquals(text, scanner.yytext());
-  }
-
-  private void assertEof() throws IOException {
-    assertEquals(State.END_OF_FILE, scanner.yylex());
-    assertTrue(scanner.yyatEOF());
+  public CaselessJflexTest() {
+    super(CaselessScanner::new, CaselessScanner::yylex, State.END_OF_FILE);
   }
 
   @Test

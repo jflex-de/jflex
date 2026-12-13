@@ -9,6 +9,7 @@ package de.jflex.testcase.dot_jlex;
 
 %public
 %class Dotjlex
+%implements de.jflex.testing.scan.TestScanner
 %integer
 %unicode
 

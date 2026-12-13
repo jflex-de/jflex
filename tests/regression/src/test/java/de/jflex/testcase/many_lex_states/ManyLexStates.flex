@@ -9,6 +9,7 @@ package de.jflex.testcase.many_lex_states;
 
 %public
 %class ManyLexStates
+%implements de.jflex.testing.scan.TestScanner
 
 %int
 

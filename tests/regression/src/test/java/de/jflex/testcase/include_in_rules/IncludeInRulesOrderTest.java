@@ -5,14 +5,9 @@
 
 package de.jflex.testcase.include_in_rules;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import de.jflex.testing.testsuite.annotations.Warn;
-import java.io.IOException;
-import java.io.StringReader;
 import jflex.l10n.ErrorMessages;
 import org.junit.jupiter.api.Test;
 
@@ -28,7 +23,7 @@ import org.junit.jupiter.api.Test;
     lex = "src/test/java/de/jflex/testcase/include_in_rules/IncludeInRulesOrder.flex",
     warnings = {
       @Warn(value = ErrorMessages.NEVER_MATCH, file = "order-rules.inc.jflex", line = 6),
-      @Warn(value = ErrorMessages.NEVER_MATCH, file = "IncludeInRulesOrder.flex", line = 21)
+      @Warn(value = ErrorMessages.NEVER_MATCH, file = "IncludeInRulesOrder.flex", line = 22)
     },
     quiet = true,
     minimizedDfaStatesCount = 8,
@@ -43,7 +38,7 @@ import org.junit.jupiter.api.Test;
       "{ ['f'] }",
       "{ ['g'-'z'] }"
     })
-public class IncludeInRulesOrderTest implements JFlexTest {
+public class IncludeInRulesOrderTest extends ScannerTest<IncludeInRulesOrderScanner, Integer> {
 
   /** {@code "abc"}, before the include */
   private static final int ABC = 1;
@@ -54,22 +49,11 @@ public class IncludeInRulesOrderTest implements JFlexTest {
   /** {@code [^]}, after the include */
   private static final int OTHER = 0;
 
-  private IncludeInRulesOrderScanner scanner;
-
-  private void scan(String input) {
-    scanner = new IncludeInRulesOrderScanner(new StringReader(input));
-  }
-
-  /** Checks the next token: the matched rule and text. */
-  private void assertToken(int rule, String text) throws IOException {
-    assertEquals(rule, scanner.yylex(), "rule for " + text);
-    assertEquals(text, scanner.yytext());
-    assertEquals(text.length(), scanner.yylength());
-  }
-
-  private void assertEof() throws IOException {
-    assertEquals(IncludeInRulesOrderScanner.YYEOF, scanner.yylex());
-    assertTrue(scanner.yyatEOF());
+  public IncludeInRulesOrderTest() {
+    super(
+        IncludeInRulesOrderScanner::new,
+        IncludeInRulesOrderScanner::yylex,
+        IncludeInRulesOrderScanner.YYEOF);
   }
 
   /** The rule before the include takes precedence over the included rules. */

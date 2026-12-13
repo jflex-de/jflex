@@ -6,9 +6,8 @@
 package de.jflex.testcase.look_in_macro;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import java.io.IOException;
 import java.io.StringReader;
@@ -29,7 +28,7 @@ import org.junit.jupiter.api.Test;
     noOutput = true,
     quiet = true,
     minimizedDfaStatesCount = 41)
-public class LookInMacroTest implements JFlexTest {
+public class LookInMacroTest extends ScannerTest<LookInMacro, Integer> {
 
   /** <code>{stopped}</code>, lookahead of fixed length */
   private static final int STOPPED = 1;
@@ -55,30 +54,12 @@ public class LookInMacroTest implements JFlexTest {
   /** {@code [^]} */
   private static final int OTHER = 0;
 
-  private LookInMacro scanner;
-
-  private void scan(String input) {
-    scanner = new LookInMacro(new StringReader(input));
-  }
-
-  private void assertToken(int rule, String text, int line, int column) throws IOException {
-    String at = "at line " + line + ", column " + column;
-    assertEquals(rule, scanner.yylex(), "rule " + at);
-    assertEquals(text, scanner.yytext(), "text " + at);
-    assertEquals(text.length(), scanner.yylength(), "length " + at);
-    assertEquals(line, scanner.yyline(), "line " + at);
-    assertEquals(column, scanner.yycolumn(), "column " + at);
+  public LookInMacroTest() {
+    super(LookInMacro::new, LookInMacro::yylex, LookInMacro.YYEOF);
   }
 
   private void assertOther(String text, int line, int column) throws IOException {
-    for (int i = 0; i < text.length(); i++) {
-      assertToken(OTHER, text.substring(i, i + 1), line, column + i);
-    }
-  }
-
-  private void assertEof() throws IOException {
-    assertEquals(LookInMacro.YYEOF, scanner.yylex());
-    assertTrue(scanner.yyatEOF());
+    assertEach(OTHER, text, line, column);
   }
 
   /** The example of issue #1088. */

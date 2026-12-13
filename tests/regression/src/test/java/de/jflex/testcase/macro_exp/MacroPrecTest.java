@@ -5,13 +5,9 @@
 
 package de.jflex.testcase.macro_exp;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import java.io.IOException;
-import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 
 /** Tests that macros are expressions not text replacement. */
@@ -22,7 +18,7 @@ import org.junit.jupiter.api.Test;
     minimizedDfaStatesCount = 17,
     distinctCharClasses = {"abcdeghpquvxy<>[f"},
     sameCharClass = {"f\n\u0000z\uFFFF😀"})
-public class MacroPrecTest implements JFlexTest {
+public class MacroPrecTest extends ScannerTest<MacroPrec, Integer> {
 
   /** <code>{A}c</code> with {@code A = a|b} */
   private static final int CONCAT = 1;
@@ -45,24 +41,8 @@ public class MacroPrecTest implements JFlexTest {
   /** {@code [^]} */
   private static final int OTHER = 0;
 
-  private MacroPrec scanner;
-
-  private void scan(String input) {
-    scanner = new MacroPrec(new StringReader(input));
-  }
-
-  private void assertToken(int rule, String text, int line, int column) throws IOException {
-    String at = "at line " + line + ", column " + column;
-    assertEquals(rule, scanner.yylex(), "rule " + at);
-    assertEquals(text, scanner.yytext(), "text " + at);
-    assertEquals(text.length(), scanner.yylength(), "length " + at);
-    assertEquals(line, scanner.yyline(), "line " + at);
-    assertEquals(column, scanner.yycolumn(), "column " + at);
-  }
-
-  private void assertEof() throws IOException {
-    assertEquals(MacroPrec.YYEOF, scanner.yylex());
-    assertTrue(scanner.yyatEOF());
+  public MacroPrecTest() {
+    super(MacroPrec::new, MacroPrec::yylex, MacroPrec.YYEOF);
   }
 
   private void assertTokens(int rule, String... texts) throws IOException {
@@ -78,9 +58,7 @@ public class MacroPrecTest implements JFlexTest {
   /** Checks that the scanner matches every character of the one-line input with {@code [^]}. */
   private void assertOnlyFallback(String input) throws IOException {
     scan(input);
-    for (int i = 0; i < input.length(); i++) {
-      assertToken(OTHER, input.substring(i, i + 1), 0, i);
-    }
+    assertEach(OTHER, input, 0, 0);
     assertEof();
   }
 

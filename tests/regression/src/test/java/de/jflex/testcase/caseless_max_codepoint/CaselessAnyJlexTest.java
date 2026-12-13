@@ -5,13 +5,10 @@
 
 package de.jflex.testcase.caseless_max_codepoint;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
-import java.io.IOException;
-import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -33,7 +30,7 @@ import org.junit.jupiter.api.Test;
       "a1: return 1;"
     },
     charClasses = {"{ [0-'J']['L'-'j']['l'-65535] }", "{ ['K']['k'] }"})
-public class CaselessAnyJlexTest implements JFlexTest {
+public class CaselessAnyJlexTest extends ScannerTest<CaselessAnyJlex, Integer> {
 
   /** {@code k}, in either case */
   private static final int K = 1;
@@ -41,27 +38,24 @@ public class CaselessAnyJlexTest implements JFlexTest {
   /** {@code [^]} */
   private static final int ANY = 0;
 
-  private CaselessAnyJlex scanner;
-
-  private void assertToken(int rule, String text) throws IOException {
-    assertEquals(rule, scanner.yylex(), "rule for " + text);
-    assertEquals(text, scanner.yytext());
+  public CaselessAnyJlexTest() {
+    super(CaselessAnyJlex::new, CaselessAnyJlex::yylex, CaselessAnyJlex.YYEOF);
   }
 
   @Test
   public void bothCases() throws Exception {
-    scanner = new CaselessAnyJlex(new StringReader("kKxX"));
+    scan("kKxX");
     assertToken(K, "k");
     assertToken(K, "K");
     assertToken(ANY, "x");
     assertToken(ANY, "X");
-    assertEquals(CaselessAnyJlex.YYEOF, scanner.yylex());
+    assertEof();
   }
 
   /** The Kelvin sign U+212A is no case variant of {@code k} for this scanner. */
   @Test
   public void kelvinSign() throws Exception {
-    scanner = new CaselessAnyJlex(new StringReader("\u212A"));
+    scan("\u212A");
     assertToken(ANY, "\u212A");
   }
 
@@ -73,9 +67,9 @@ public class CaselessAnyJlexTest implements JFlexTest {
         continue;
       }
       String input = String.valueOf((char) c);
-      scanner = new CaselessAnyJlex(new StringReader(input));
+      scan(input);
       assertToken(ANY, input);
-      assertEquals(CaselessAnyJlex.YYEOF, scanner.yylex());
+      assertEof();
     }
   }
 
@@ -85,7 +79,7 @@ public class CaselessAnyJlexTest implements JFlexTest {
    */
   @Test
   public void charOutsideOfCharacterSet() throws Exception {
-    scanner = new CaselessAnyJlex(new StringReader("k\uD83D\uDE00"));
+    scan("k\uD83D\uDE00");
     assertToken(K, "k");
     assertThrows(ArrayIndexOutOfBoundsException.class, () -> scanner.yylex());
   }
@@ -93,11 +87,11 @@ public class CaselessAnyJlexTest implements JFlexTest {
   /** An unpaired surrogate is in the character set. */
   @Test
   public void unpairedSurrogates() throws Exception {
-    scanner = new CaselessAnyJlex(new StringReader("\uDE00\uD83Dk\uD83D"));
+    scan("\uDE00\uD83Dk\uD83D");
     assertToken(ANY, "\uDE00");
     assertToken(ANY, "\uD83D");
     assertToken(K, "k");
     assertToken(ANY, "\uD83D");
-    assertEquals(CaselessAnyJlex.YYEOF, scanner.yylex());
+    assertEof();
   }
 }

@@ -9,6 +9,7 @@ package de.jflex.testcase.caseless_jflex;
 
 %public
 %class CaselessScanner
+%implements de.jflex.testing.scan.TestScanner
 
 %type State
 

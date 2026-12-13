@@ -9,6 +9,7 @@ package de.jflex.testcase.genlook2;
 
 %public
 %class Genlook2
+%implements de.jflex.testing.scan.TestScanner
 %integer
 
 %char

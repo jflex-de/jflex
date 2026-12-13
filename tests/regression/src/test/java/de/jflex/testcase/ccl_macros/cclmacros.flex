@@ -9,6 +9,7 @@ package de.jflex.testcase.ccl_macros;
 
 %public
 %class Cclmacros
+%implements de.jflex.testing.scan.TestScanner
 %int
 
 %line

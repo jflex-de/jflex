@@ -89,19 +89,19 @@ public abstract class ScannerTest<S, T> implements JFlexTest {
   }
 
   /** Makes a new {@link #scanner} that reads the input. */
-  protected final void scan(String input) {
+  protected void scan(String input) {
     this.input = input;
     this.matches = 0;
     this.scanner = newScanner.apply(new StringReader(input));
   }
 
   /** Checks that the next match has the provided token and text. */
-  protected final void assertToken(T token, String text) throws IOException {
+  protected void assertToken(T token, String text) throws IOException {
     assertNextMatch(token, text, "");
   }
 
   /** Checks that the next match has the provided token, text and position. */
-  protected final void assertToken(T token, String text, int line, int column) throws IOException {
+  protected void assertToken(T token, String text, int line, int column) throws IOException {
     Supplier<String> at = assertNextMatch(token, text, " at line " + line + ", column " + column);
     assertEquals(line, yyline(), () -> "line of " + at.get());
     assertEquals(column, yycolumn(), () -> "column of " + at.get());
@@ -112,7 +112,7 @@ public abstract class ScannerTest<S, T> implements JFlexTest {
    *
    * @param offset the number of chars from the start of the input, as counted by {@code %char}
    */
-  protected final void assertToken(T token, String text, int line, int column, long offset)
+  protected void assertToken(T token, String text, int line, int column, long offset)
       throws IOException {
     Supplier<String> at =
         assertNextMatch(
@@ -141,7 +141,7 @@ public abstract class ScannerTest<S, T> implements JFlexTest {
   }
 
   /** Checks that there is no further match and that the scanner is at the end of its input. */
-  protected final void assertEof() throws IOException {
+  protected void assertEof() throws IOException {
     T actual = next();
     Supplier<String> at = () -> "match " + matches + " of " + quotedInput() + " is not the end";
     assertEquals(eof, actual, at);

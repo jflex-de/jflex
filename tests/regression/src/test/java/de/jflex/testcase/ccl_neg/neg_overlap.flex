@@ -9,6 +9,7 @@ package de.jflex.testcase.ccl_neg;
 
 %public
 %class CCLNeg
+%implements de.jflex.testing.scan.TestScanner
 %type int
 
 %%

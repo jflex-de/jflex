@@ -5,13 +5,9 @@
 
 package de.jflex.testcase.macro_exp;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import de.jflex.testing.testsuite.JFlexTest;
+import de.jflex.testing.scan.ScannerTest;
 import de.jflex.testing.testsuite.annotations.TestSpec;
 import java.io.IOException;
-import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -51,7 +47,7 @@ import org.junit.jupiter.api.Test;
       "{ ['-'] }",
       "{ ['/'] }"
     })
-public class MacroTest implements JFlexTest {
+public class MacroTest extends ScannerTest<Macro, Integer> {
 
   /** {@code ("/*"~"*\/")|("--"[^\n]*)} */
   private static final int COMMENT = 1;
@@ -62,24 +58,8 @@ public class MacroTest implements JFlexTest {
   /** {@code [^]} */
   private static final int OTHER = 0;
 
-  private Macro scanner;
-
-  private void scan(String input) {
-    scanner = new Macro(new StringReader(input));
-  }
-
-  private void assertToken(int rule, String text, int line, int column) throws IOException {
-    String at = "at line " + line + ", column " + column;
-    assertEquals(rule, scanner.yylex(), "rule " + at);
-    assertEquals(text, scanner.yytext(), "text " + at);
-    assertEquals(text.length(), scanner.yylength(), "length " + at);
-    assertEquals(line, scanner.yyline(), "line " + at);
-    assertEquals(column, scanner.yycolumn(), "column " + at);
-  }
-
-  private void assertEof() throws IOException {
-    assertEquals(Macro.YYEOF, scanner.yylex());
-    assertTrue(scanner.yyatEOF());
+  public MacroTest() {
+    super(Macro::new, Macro::yylex, Macro.YYEOF);
   }
 
   private void assertTokens(int rule, String... texts) throws IOException {
