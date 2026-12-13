@@ -114,6 +114,11 @@ public final class UnicodeCasesGenerator {
     }
     if (derivedCoreProperties != null) {
       cases.addAll(BinaryPropertyCases.derivedCoreProperties(version, derivedCoreProperties));
+      GeneratedCase indicConjunctBreak =
+          EnumeratedPropertyCases.indicConjunctBreak(version, derivedCoreProperties);
+      if (indicConjunctBreak != null) {
+        cases.add(indicConjunctBreak);
+      }
     }
     if (lineBreak != null) {
       cases.add(EnumeratedPropertyCases.lineBreak(version, lineBreak));

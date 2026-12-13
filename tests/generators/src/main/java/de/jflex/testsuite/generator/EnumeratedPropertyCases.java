@@ -16,7 +16,8 @@ import java.util.TreeSet;
 
 /**
  * Cases for enumerated properties whose values are listed per range in a UCD file: {@code
- * LineBreak.txt}, {@code Scripts.txt} and the {@code auxiliary/*BreakProperty.txt} files.
+ * LineBreak.txt}, {@code Scripts.txt} and the {@code auxiliary/*BreakProperty.txt} files, and
+ * {@code Indic_Conjunct_Break} in {@code DerivedCoreProperties.txt}.
  *
  * <p>The scanner has one rule per property value and prints the value of every code point; code
  * points that the file does not list have the default value of the property.
@@ -128,6 +129,30 @@ final class EnumeratedPropertyCases {
         propertyName,
         parse(file),
         "Other",
+        Collections.<String>emptySet());
+  }
+
+  /**
+   * The case of the {@code Indic_Conjunct_Break} property, which is in {@code
+   * DerivedCoreProperties.txt} since Unicode 15.1, or null if the file does not have it.
+   */
+  static GeneratedCase indicConjunctBreak(Version version, File derivedCoreProperties)
+      throws IOException {
+    Property property = new Property();
+    for (Range range : UcdText.enumeratedProperty(derivedCoreProperties, "InCB")) {
+      property.add(range);
+    }
+    if (property.ranges.isEmpty()) {
+      return null;
+    }
+    return create(
+        "unicode-derived-core-properties",
+        "UnicodeDerivedCoreProperties_InCB",
+        version,
+        "Indic_Conjunct_Break",
+        "InCB",
+        property,
+        "None",
         Collections.<String>emptySet());
   }
 
