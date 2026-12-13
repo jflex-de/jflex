@@ -23,7 +23,8 @@ public class UnicodeBlocksTest_${underscoreVersion} {
             ScannerFactory.of(UnicodeBlocks_${underscoreVersion}::new),
             UnicodeBlocks_${underscoreVersion}.YYEOF,
             UnicodeDataScanners.Dataset.${dataset});
-    // Explicit type argument to avoid over long type inference in javac 8
+    // The explicit type argument avoids inferring the type of every element, which takes javac 8
+    // very long for a list of this size.
     List<NamedCodepointRange<String>> expected =
         Arrays.<NamedCodepointRange<String>>asList(
 ${blockRanges});

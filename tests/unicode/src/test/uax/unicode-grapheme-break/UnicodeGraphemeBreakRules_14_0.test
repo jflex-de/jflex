@@ -1,0 +1,9 @@
+name: UnicodeGraphemeBreakRules_14_0
+
+description: 
+Implements the Unicode 14.0 Grapheme Break rules, specified in UAX #29 
+<https://www.unicode.org/reports/tr29/tr29-39.html>.
+
+jflex: -q
+
+input-file-encoding: UTF-8

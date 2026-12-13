@@ -63,6 +63,7 @@ public final class UcdReleases {
     add("12.0.0", "ucd_12_0", "emoji_12_0");
     add("12.1.0", "ucd_12_1", "emoji_12_1");
     add("13.0.0", "ucd_13_0");
+    add("14.0.0", "ucd_14_0");
   }
 
   private static void add(String version, String... releases) {

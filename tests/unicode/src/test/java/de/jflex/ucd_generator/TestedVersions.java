@@ -91,6 +91,10 @@ public class TestedVersions {
       newUcdVersion("13.0", "ucd_13_0")
           .putFile(UcdFileType.Emoji, UcdFiles.zippedFile("ucd_13_0", "emoji/emoji-data.txt"))
           .build();
+  public static final UcdVersion UCD_VERSION_14_0 =
+      newUcdVersion("14.0", "ucd_14_0")
+          .putFile(UcdFileType.Emoji, UcdFiles.zippedFile("ucd_14_0", "emoji/emoji-data.txt"))
+          .build();
 
   private static UcdVersion.Builder newUcdVersion(String versionName, String release) {
     Version version = new Version(versionName);
