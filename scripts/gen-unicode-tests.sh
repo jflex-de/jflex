@@ -7,7 +7,7 @@
 set -e
 
 # Regenerates the checked-in Unicode tests of tests/unicode from the Unicode Character
-# Database, with the generators in tests/generators. Needs google-java-format.
+# Database, with the generators in tests/generators. Needs JDK 21+, for google-java-format.
 
 WS=$(git rev-parse --show-toplevel)
 cd "${WS}"
@@ -19,10 +19,6 @@ rsync --archive -vm \
   --include '*.java' --include='*.output' --include='*/' --exclude='*' \
   "${WS}"/tests/unicode/target/generated-unicode-tests/ "${WS}"/tests/unicode/src/test/java/
 
-# list of java files that changes. git ls-files to include untracked files.
-java_files=$(git ls-files --modified --others --exclude-standard \
-  tests/unicode/src/test/java/de/jflex/testcase/unicode | grep '\.java$' || true)
-# format changed files to ignore pure formatting diff
-if [ -n "$java_files" ]; then
-  google-java-format -r $java_files
-fi
+# Format the generated sources with the google-java-format of the build (needs JDK 21+),
+# so that only real changes show up as a diff.
+./mvnw -pl tests/unicode com.spotify.fmt:fmt-maven-plugin:format
