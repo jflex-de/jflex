@@ -34,9 +34,10 @@ Its output directory is the name of the release. For instance:
   Tip: Use a fake value and let the build fail. It reports the actual value.
 * Unicode.org offers a zip since Unicode 4.1. For older versions, each file has its
   own execution.
-* The emoji data of Unicode 8.0 and later is not in the zip. It needs an execution of
+* The emoji data of Unicode 8.0 to 12.1 is not in the zip. It needs an execution of
   its own, with the URL `${ucd.url}/emoji/x.y/emoji-data.txt`, unless the matching
-  emoji version is already there.
+  emoji version is already there. Since Unicode 13.0, the zip has it as
+  `emoji/emoji-data.txt`, and the release needs no emoji directory in `UcdReleases`.
 
 ### Add the version
 

@@ -86,6 +86,11 @@ public class TestedVersions {
       newUcdVersion("12.1", "ucd_12_1")
           .putFile(UcdFileType.Emoji, ucdEmojiFile("emoji_12_1"))
           .build();
+  // Since Unicode 13.0, the emoji data is part of the zip file.
+  public static final UcdVersion UCD_VERSION_13_0 =
+      newUcdVersion("13.0", "ucd_13_0")
+          .putFile(UcdFileType.Emoji, UcdFiles.zippedFile("ucd_13_0", "emoji/emoji-data.txt"))
+          .build();
 
   private static UcdVersion.Builder newUcdVersion(String versionName, String release) {
     Version version = new Version(versionName);
