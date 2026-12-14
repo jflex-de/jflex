@@ -194,6 +194,7 @@
                 <lexDefinition>${unicode.specs.dir}/unicode_15_0</lexDefinition>
                 <lexDefinition>${unicode.specs.dir}/unicode_15_1</lexDefinition>
                 <lexDefinition>${unicode.specs.dir}/unicode_16_0</lexDefinition>
+                <lexDefinition>${unicode.specs.dir}/unicode_17_0</lexDefinition>
               </lexDefinitions>
             </configuration>
           </execution>
@@ -850,6 +851,17 @@
               <url>${ucd.url}/zipped/16.0.0/UCD.zip</url>
               <outputDirectory>${ucd.dir}/ucd_16_0</outputDirectory>
               <sha256>c86dd81f2b14a43b0cc064aa5f89aa7241386801e35c59c7984e579832634eb2</sha256>
+              <unpack>true</unpack>
+            </configuration>
+          </execution>
+          <execution>
+            <!-- Since Unicode 17.0, the zip is not in ${ucd.url}/zipped. -->
+            <id>ucd_17_0</id>
+            <goals><goal>wget</goal></goals>
+            <configuration>
+              <url>${ucd.url}/17.0.0/ucd/UCD.zip</url>
+              <outputDirectory>${ucd.dir}/ucd_17_0</outputDirectory>
+              <sha256>2066d1909b2ea93916ce092da1c0ee4808ea3ef8407c94b4f14f5b7eb263d28e</sha256>
               <unpack>true</unpack>
             </configuration>
           </execution>
