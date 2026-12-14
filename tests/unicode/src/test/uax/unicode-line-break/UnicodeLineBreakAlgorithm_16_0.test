@@ -1,0 +1,9 @@
+name: UnicodeLineBreakAlgorithm_16_0
+
+description: 
+Implements the Unicode 16.0 Line Break algorithm, specified in UAX #14
+<https://www.unicode.org/reports/tr14/tr14-53.html>.
+
+jflex: -q
+
+input-file-encoding: UTF-8

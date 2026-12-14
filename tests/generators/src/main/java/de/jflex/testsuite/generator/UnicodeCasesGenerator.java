@@ -94,6 +94,7 @@ public final class UnicodeCasesGenerator {
     File propList = require(ucd, UcdFileType.PropList, "2.0");
     File derivedCoreProperties = require(ucd, UcdFileType.DerivedCoreProperties, "3.1");
     File lineBreak = require(ucd, UcdFileType.LineBreak, "3.0");
+    File eastAsianWidth = require(ucd, UcdFileType.EastAsianWidth, "4.1");
     File scripts = require(ucd, UcdFileType.Scripts, "3.1");
     File scriptExtensions = require(ucd, UcdFileType.ScriptExtensions, "6.0");
     File propertyValueAliases = require(ucd, UcdFileType.PropertyValueAliases, "3.2");
@@ -122,6 +123,9 @@ public final class UnicodeCasesGenerator {
     }
     if (lineBreak != null) {
       cases.add(EnumeratedPropertyCases.lineBreak(version, lineBreak));
+    }
+    if (eastAsianWidth != null) {
+      cases.add(EnumeratedPropertyCases.eastAsianWidth(version, eastAsianWidth));
     }
     if (scripts != null) {
       cases.addAll(ScriptsCases.generate(version, scripts, scriptExtensions, propertyValueAliases));

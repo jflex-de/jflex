@@ -16,8 +16,9 @@ import java.util.TreeSet;
 
 /**
  * Cases for enumerated properties whose values are listed per range in a UCD file: {@code
- * LineBreak.txt}, {@code Scripts.txt} and the {@code auxiliary/*BreakProperty.txt} files, and
- * {@code Indic_Conjunct_Break} in {@code DerivedCoreProperties.txt}.
+ * LineBreak.txt}, {@code EastAsianWidth.txt}, {@code Scripts.txt} and the {@code
+ * auxiliary/*BreakProperty.txt} files, and {@code Indic_Conjunct_Break} in {@code
+ * DerivedCoreProperties.txt}.
  *
  * <p>The scanner has one rule per property value and prints the value of every code point; code
  * points that the file does not list have the default value of the property.
@@ -110,6 +111,19 @@ final class EnumeratedPropertyCases {
         parseLineBreak(lineBreak),
         "XX",
         Collections.singleton("SG"));
+  }
+
+  /** The case of the {@code East_Asian_Width} property, from {@code EastAsianWidth.txt}. */
+  static GeneratedCase eastAsianWidth(Version version, File eastAsianWidth) throws IOException {
+    return create(
+        "unicode-east-asian-width",
+        "UnicodeEastAsianWidth",
+        version,
+        "East_Asian_Width",
+        "EastAsianWidth",
+        parse(eastAsianWidth),
+        "N",
+        Collections.<String>emptySet());
   }
 
   /**

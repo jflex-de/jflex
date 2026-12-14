@@ -35,7 +35,13 @@ abstract class AbstractScriptExtensionsScanner {
   private final Set<String> scripts = new HashSet<>();
   int start;
   int end;
-  String propertyName;
+
+  /**
+   * The property name. Before Unicode 16.0, the file has it in a {@code # Property:} line, which
+   * replaces this default.
+   */
+  String propertyName = "Script_Extensions";
+
   boolean[] scriptExtensionsCodePoint;
 
   protected AbstractScriptExtensionsScanner(UnicodeData unicodeData) {

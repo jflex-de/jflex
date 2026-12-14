@@ -103,6 +103,10 @@ public class TestedVersions {
       newUcdVersion("15.1", "ucd_15_1")
           .putFile(UcdFileType.Emoji, UcdFiles.zippedFile("ucd_15_1", "emoji/emoji-data.txt"))
           .build();
+  public static final UcdVersion UCD_VERSION_16_0 =
+      newUcdVersion("16.0", "ucd_16_0")
+          .putFile(UcdFileType.Emoji, UcdFiles.zippedFile("ucd_16_0", "emoji/emoji-data.txt"))
+          .build();
 
   private static UcdVersion.Builder newUcdVersion(String versionName, String release) {
     Version version = new Version(versionName);
@@ -128,6 +132,7 @@ public class TestedVersions {
             .putFile(UcdFileType.Scripts, ucdFile(release, UcdFileType.Scripts))
             .putFile(UcdFileType.Blocks, ucdFile(release, UcdFileType.Blocks))
             .putFile(UcdFileType.LineBreak, ucdFile(release, UcdFileType.LineBreak))
+            .putFile(UcdFileType.EastAsianWidth, ucdFile(release, UcdFileType.EastAsianWidth))
             .putFile(
                 UcdFileType.GraphemeBreakProperty,
                 ucdAuxFile(release, UcdFileType.GraphemeBreakProperty))

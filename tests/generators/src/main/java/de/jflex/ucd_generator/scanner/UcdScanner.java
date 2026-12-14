@@ -44,6 +44,7 @@ public class UcdScanner {
       scanScriptExtensions();
       scanBlocks();
       scanLineBreak();
+      scanEastAsianWidth();
       scanGraphemeBreakProperty();
       scanSentenceBreakProperty();
       scanWordBreakProperty();
@@ -190,6 +191,15 @@ public class UcdScanner {
           /* defaultPropertyName= */ "Line_Break",
           "XX");
     }
+  }
+
+  /** Scans {@code EastAsianWidth.txt}, since Unicode 4.1. */
+  void scanEastAsianWidth() throws IOException {
+    scanEnumeratedProperty(
+        unicodeData,
+        ucdVersion.getFile(UcdFileType.EastAsianWidth),
+        /* defaultPropertyName= */ "East_Asian_Width",
+        "N");
   }
 
   void scanGraphemeBreakProperty() throws IOException {

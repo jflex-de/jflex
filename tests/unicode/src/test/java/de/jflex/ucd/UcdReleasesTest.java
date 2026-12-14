@@ -40,7 +40,7 @@ public class UcdReleasesTest {
     List<Version> versions = UcdReleases.versions();
 
     assertEquals("1.1.5", versions.get(0).toString());
-    assertEquals("15.1.0", versions.get(versions.size() - 1).toString());
+    assertEquals("16.0.0", versions.get(versions.size() - 1).toString());
   }
 
   @Test
@@ -65,6 +65,7 @@ public class UcdReleasesTest {
                 "Blocks.txt",
                 "DerivedAge.txt",
                 "DerivedCoreProperties.txt",
+                "EastAsianWidth.txt",
                 "GraphemeBreakProperty.txt",
                 "LineBreak.txt",
                 "PropList.txt",
