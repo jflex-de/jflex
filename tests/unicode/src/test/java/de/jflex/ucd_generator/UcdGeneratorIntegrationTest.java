@@ -465,6 +465,21 @@ public class UcdGeneratorIntegrationTest {
     assertUnicodeProperties(expected, f);
   }
 
+  @Test
+  public void emitUnicodeVersionXY_17_0() throws Exception {
+    File f = generateUnicodeProperties(TestedVersions.UCD_VERSION_17_0);
+
+    UnicodePropertiesData expected =
+        UnicodePropertiesData.create(
+            jflex.core.unicode.data.Unicode_17_0.propertyValues,
+            jflex.core.unicode.data.Unicode_17_0.intervals,
+            jflex.core.unicode.data.Unicode_17_0.propertyValueAliases,
+            jflex.core.unicode.data.Unicode_17_0.maximumCodePoint,
+            jflex.core.unicode.data.Unicode_17_0.caselessMatchPartitions,
+            jflex.core.unicode.data.Unicode_17_0.caselessMatchPartitionSize);
+    assertUnicodeProperties(expected, f);
+  }
+
   private File generateUnicodeProperties(UcdVersion ucdVersion) throws Exception {
     File outputDir = new File(tempDir, "generated");
     assertTrue(outputDir.mkdir());

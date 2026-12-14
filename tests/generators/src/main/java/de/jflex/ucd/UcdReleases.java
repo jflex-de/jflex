@@ -67,6 +67,7 @@ public final class UcdReleases {
     add("15.0.0", "ucd_15_0");
     add("15.1.0", "ucd_15_1");
     add("16.0.0", "ucd_16_0");
+    add("17.0.0", "ucd_17_0");
   }
 
   private static void add(String version, String... releases) {
