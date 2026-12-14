@@ -7,6 +7,10 @@
 
 ## JFlex 1.10.0 (upcoming)
 
+- Add support for Unicode versions 13.0-18.0. Unicode 18.0 is now the default.
+- Add support for Unicode property East_Asian_Width (ea), e.g. `\p{ea=W}`.
+- Add support for Unicode property Indic_Conjunct_Break (InCB), e.g.
+  `\p{InCB=Consonant}`.
 - New `%counter_methods` directive that generates the access methods `yyline()`,
   `yycolumn()`, and `yychar()` for the counters that are turned on (#1178)
 - Lookahead (`r1 / r2`, `r $`) can now be used in macro definitions. It must

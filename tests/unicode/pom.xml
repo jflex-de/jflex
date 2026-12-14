@@ -195,6 +195,7 @@
                 <lexDefinition>${unicode.specs.dir}/unicode_15_1</lexDefinition>
                 <lexDefinition>${unicode.specs.dir}/unicode_16_0</lexDefinition>
                 <lexDefinition>${unicode.specs.dir}/unicode_17_0</lexDefinition>
+                <lexDefinition>${unicode.specs.dir}/unicode_18_0</lexDefinition>
               </lexDefinitions>
             </configuration>
           </execution>
@@ -862,6 +863,16 @@
               <url>${ucd.url}/17.0.0/ucd/UCD.zip</url>
               <outputDirectory>${ucd.dir}/ucd_17_0</outputDirectory>
               <sha256>2066d1909b2ea93916ce092da1c0ee4808ea3ef8407c94b4f14f5b7eb263d28e</sha256>
+              <unpack>true</unpack>
+            </configuration>
+          </execution>
+          <execution>
+            <id>ucd_18_0</id>
+            <goals><goal>wget</goal></goals>
+            <configuration>
+              <url>${ucd.url}/18.0.0/ucd/UCD.zip</url>
+              <outputDirectory>${ucd.dir}/ucd_18_0</outputDirectory>
+              <sha256>7b3e555514060b92290d154f53655c5eb0fa62b16eb04c03434ff72d1a66a0d8</sha256>
               <unpack>true</unpack>
             </configuration>
           </execution>
