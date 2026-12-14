@@ -12,6 +12,7 @@ public enum UcdFileType {
   UnicodeData, // Always exists since version 1
   Blocks,
   DerivedCoreProperties,
+  EastAsianWidth, // Used since Unicode 4.1
   GraphemeBreakProperty,
   LineBreak,
   PropertyAliases,
