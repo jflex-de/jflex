@@ -31,9 +31,10 @@ public class UnicodeProperties {
           + " 4.0.1, 4.1, 4.1.0, 5, 5.0, 5.0.0, 5.1, 5.1.0, 5.2, 5.2.0, 6, 6.0, 6.0.0, 6.1, 6.1.0,"
           + " 6.2, 6.2.0, 6.3, 6.3.0, 7, 7.0, 7.0.0, 8, 8.0, 8.0.0, 9, 9.0, 9.0.0, 10, 10.0,"
           + " 10.0.0, 11, 11.0, 11.0.0, 12, 12.0, 12.0.0, 12.1, 12.1.0, 13, 13.0, 13.0.0, 14, 14.0,"
-          + " 14.0.0, 15, 15.0, 15.0.0, 15.1, 15.1.0, 16, 16.0, 16.0.0, 17, 17.0, 17.0.0";
+          + " 14.0.0, 15, 15.0, 15.0.0, 15.1, 15.1.0, 16, 16.0, 16.0.0, 17, 17.0, 17.0.0, 18, 18.0,"
+          + " 18.0.0";
 
-  private static final String DEFAULT_UNICODE_VERSION = "17.0";
+  private static final String DEFAULT_UNICODE_VERSION = "18.0";
 
   private static final Pattern WORD_SEP_PATTERN = Pattern.compile("[-_\\s()]");
 
@@ -437,6 +438,17 @@ public class UnicodeProperties {
             jflex.core.unicode.data.Unicode_17_0.maximumCodePoint,
             jflex.core.unicode.data.Unicode_17_0.caselessMatchPartitions,
             jflex.core.unicode.data.Unicode_17_0.caselessMatchPartitionSize);
+        break;
+      case "18":
+      case "18.0":
+      case "18.0.0":
+        bind(
+            jflex.core.unicode.data.Unicode_18_0.propertyValues,
+            jflex.core.unicode.data.Unicode_18_0.intervals,
+            jflex.core.unicode.data.Unicode_18_0.propertyValueAliases,
+            jflex.core.unicode.data.Unicode_18_0.maximumCodePoint,
+            jflex.core.unicode.data.Unicode_18_0.caselessMatchPartitions,
+            jflex.core.unicode.data.Unicode_18_0.caselessMatchPartitionSize);
         break;
       default:
         throw new UnsupportedUnicodeVersionException();
